@@ -63,9 +63,9 @@
         .hud-card .val{ font-size:.95rem; }
         .hearts{ font-size:.95rem; }
         .keydot{ width:11px; height:11px; }
-        .hud .btn{ min-height:38px; padding:7px 10px; font-size:.78rem; }
+        .hud .btn{ min-height:38px; padding:7px 11px; font-size:1rem; }
         .player-chip .pname{ font-size:.82rem; }
-        .player-chip .pclass{ font-size:.66rem; }
+        .player-chip .pclass{ display:none; }
       }
       .hud-card{
         background:rgba(255,255,255,.10); border:1.5px solid rgba(255,255,255,.24); border-radius:12px;
@@ -86,6 +86,7 @@
       .player-chip .pclass{ font-size:.72rem; color:#cfe6cb; font-weight:600; }
       .hud .btn{
         background:rgba(255,255,255,.12); color:#eaffea; border-color:rgba(255,255,255,.32);
+        padding:9px 12px; font-size:1.05rem; line-height:1;
       }
       .hud .btn:hover{ border-color:var(--accent); color:#fff; }
       .hud .btn.fs-btn{ background:var(--accent); color:var(--accent-ink); border-color:#b97e10; }
@@ -111,9 +112,9 @@
       #game3d canvas{ display:block; width:100%; height:100%; }
       .cam-btns{ position:absolute; right:12px; top:12px; display:flex; gap:6px; z-index:5; }
       .cam-btns button{
-        font:inherit; font-weight:800; font-size:.78rem; cursor:pointer; min-height:40px;
+        font:inherit; font-weight:800; font-size:1rem; cursor:pointer; min-height:40px;
         background:rgba(16,32,14,.82); color:#eaffea; border:1.5px solid rgba(255,255,255,.35);
-        border-radius:10px; padding:8px 11px;
+        border-radius:10px; padding:8px 12px;
       }
       .cam-btns button:active{ transform:translateY(2px); }
       .stage-banner{
@@ -124,7 +125,7 @@
       .stage-banner b{ color:#ffd76a; }
       .interact-btn{
         position:absolute; right:12px; bottom:12px; display:none; z-index:8;
-        font:inherit; font-weight:800; font-size:.95rem; cursor:pointer;
+        font:inherit; font-weight:800; font-size:1.4rem; cursor:pointer;
         background:var(--accent); color:var(--accent-ink); border:2px solid #b97e10;
         border-radius:14px; padding:12px 18px; min-height:52px;
         box-shadow:0 6px 0 #b97e10;
@@ -139,17 +140,17 @@
         display:flex; flex-direction:column; gap:7px;
       }
       .game-menu button{
-        font:inherit; font-weight:800; font-size:.8rem; cursor:pointer; min-height:42px;
+        font:inherit; font-weight:800; font-size:1.05rem; cursor:pointer; min-height:42px; min-width:42px;
         background:rgba(16,32,14,.85); color:#eaffea; border:1.5px solid rgba(255,255,255,.35);
-        border-radius:11px; padding:8px 12px; text-align:left;
-        display:flex; align-items:center; gap:7px;
+        border-radius:11px; padding:8px 10px;
+        display:flex; align-items:center; justify-content:center;
       }
       .game-menu button:active{ transform:translateY(2px); }
       .game-menu button.on{ background:var(--accent); color:var(--accent-ink); border-color:#b97e10; }
       @media (max-width: 700px){
         .stage-banner{ max-width:54%; font-size:.72rem; }
-        .game-menu button{ font-size:.72rem; padding:7px 9px; min-height:38px; }
-        .cam-btns button{ font-size:.7rem; padding:7px 8px; }
+        .game-menu button{ font-size:.95rem; padding:7px 10px; min-height:38px; min-width:38px; }
+        .cam-btns button{ font-size:.95rem; padding:7px 10px; }
       }
 
       /* Panel dalam game (misi / peringkat / peta) */
@@ -418,39 +419,33 @@
                 </div>
               </div>
               <div class="hud-card">
-                <div>
-                  <div class="lab">Nyawa</div>
-                  <div class="hearts" id="hudHearts" aria-label="Nyawa tersisa">❤️❤️❤️</div>
-                </div>
+                <div class="hearts" id="hudHearts" aria-label="Nyawa tersisa">❤️❤️❤️</div>
               </div>
               <div class="hud-card">
-                <div>
-                  <div class="lab">Skor ASAS</div>
-                  <div class="val"><span id="hudScore">0</span><span style="color:#b9d1b5; font-size:.85rem;"> / <span id="hudMax">75</span></span></div>
-                </div>
+                <div class="val"><span aria-hidden="true">⭐</span> <span id="hudScore">0</span><span style="color:#b9d1b5; font-size:.85rem;"> / <span id="hudMax">75</span></span></div>
               </div>
               <div class="hud-card hud-grow">
-                <div>
-                  <div class="lab">Fragmen Kunci — Portal di Zona Ini</div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span aria-hidden="true" style="font-size:1.05rem;">🔑</span>
                   <div class="keys-display" id="hudKeys" aria-label="Fragmen kunci terkumpul"></div>
                 </div>
               </div>
-              <button class="btn" id="btnRestart" type="button">↺ Mulai Ulang dari Awal</button>
-              <button class="btn fs-btn" id="btnFullscreen" type="button" aria-label="Masuk atau keluar layar penuh">⛶ Layar Penuh</button>
+              <button class="btn" id="btnRestart" type="button" title="Mulai Ulang dari Awal" aria-label="Mulai Ulang dari Awal">↺</button>
+              <button class="btn fs-btn" id="btnFullscreen" type="button" title="Layar Penuh" aria-label="Masuk atau keluar layar penuh">⛶</button>
             </div>
             <div id="game3d" role="img" aria-label="Dunia 3D Zona 1: Lembah Data bergaya blok. Gunakan joystick analog atau WASD untuk bergerak, seret layar untuk memutar kamera, cubit dua jari untuk zoom.">
-              <div class="stage-banner" id="stageBanner">🌿 <b>Zona 1 — Lembah Data</b> · Selesaikan <span id="bannerTotal">8</span> portal soal — satu kristal satu soal — untuk membuka gerbang zona ini.</div>
+              <div class="stage-banner" id="stageBanner">🌿 <b>Zona 1</b></div>
               <div class="cam-btns" aria-label="Kontrol kamera">
-                <button type="button" id="camLeft" aria-label="Putar kamera ke kiri">⟲ Kamera</button>
-                <button type="button" id="camRight" aria-label="Putar kamera ke kanan">Kamera ⟳</button>
+                <button type="button" id="camLeft" title="Putar kamera ke kiri" aria-label="Putar kamera ke kiri">⟲</button>
+                <button type="button" id="camRight" title="Putar kamera ke kanan" aria-label="Putar kamera ke kanan">⟳</button>
               </div>
               <nav class="game-menu" aria-label="Menu dalam game">
-                <button type="button" data-panel="panelRank">🏆 Peringkat</button>
-                <button type="button" data-panel="panelPeta">🗺️ Peta</button>
-                <button type="button" id="btnAdminOpen">✏️ Admin</button>
-                <button type="button" id="btnLogout">🚪 Keluar</button>
+                <button type="button" data-panel="panelRank" title="Peringkat" aria-label="Peringkat">🏆</button>
+                <button type="button" data-panel="panelPeta" title="Peta" aria-label="Peta">🗺️</button>
+                <button type="button" id="btnAdminOpen" title="Admin" aria-label="Admin">✏️</button>
+                <button type="button" id="btnLogout" title="Keluar" aria-label="Keluar">🚪</button>
               </nav>
-              <button class="interact-btn" id="btnInteract" type="button">⚡ Buka Portal</button>
+              <button class="interact-btn" id="btnInteract" type="button" title="Buka Portal" aria-label="Buka Portal">⚡</button>
               <div class="joystick" id="joystick" role="application" aria-label="Joystick analog — dorong tuas untuk bergerak ke segala arah">
                 <div class="joy-knob" id="joyKnob"></div>
               </div>
@@ -536,7 +531,7 @@
           </details>
           <p class="code-error" id="serverError" role="alert"></p>
           <div class="sheet-actions">
-            <button class="btn primary" id="btnStart" type="submit" style="font-size:1.05rem;">▶ Mulai Petualangan</button>
+            <button class="btn primary" id="btnStart" type="submit" style="font-size:1.05rem;">▶ Mulai</button>
           </div>
           <button class="admin-link" type="button" id="btnAdminFromStart">✏️ Panel Admin / Guru — ganti soal di sini</button>
         </form>
@@ -2078,10 +2073,10 @@ function updateBannerDefault(){
   if (!el || !z) return;
   if (state.gateOpen){
     el.innerHTML = currentZone < 5
-      ? "👑 <b>Gerbang Zona " + currentZone + " terbuka!</b> · Masuk gerbang di pojok kanan atas untuk lanjut ke Zona " + (currentZone + 1) + " — " + ZONES[currentZone].name + "."
-      : "👑 <b>Gerbang Raja Bug terbuka!</b> · Masuk gerbang di pojok kanan atas untuk menuntaskan petualangan!";
+      ? "👑 <b>Gerbang terbuka!</b>"
+      : "👑 <b>Gerbang Raja Bug terbuka!</b>";
   } else {
-    el.innerHTML = z.icon + " <b>Zona " + currentZone + " — " + z.name + "</b> · Selesaikan " + zoneQIdx.length + " portal soal — satu kristal satu soal — untuk membuka gerbang zona ini.";
+    el.innerHTML = z.icon + " <b>Zona " + currentZone + "</b>";
   }
 }
 function goToZone(n){
