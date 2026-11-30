@@ -1323,6 +1323,12 @@ function makeAvatar3D(colorHex, name, isMe){
     [headSide, headSide, headSide, headSide, headFront, headSide]);
   head.position.set(0, 2.22, 0); head.castShadow = true;
   body.add(head);
+  /* hidung menonjol di depan wajah — penanda arah hadap avatar supaya
+     putaran pemain terlihat jelas dari kamera atas oleh pemain lain */
+  var nose = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.28),
+    new THREE.MeshStandardMaterial({ color: 0xe9b949, roughness: 0.8 }));
+  nose.position.set(0, 2.21, 0.51);
+  body.add(nose);
   grp.traverse(function(o){ if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
   var label = makeLabelSprite(isMe ? name + " (Kamu)" : name, isMe ? "rgba(16,34,12,.92)" : "rgba(25,25,25,.68)", "#ffffff", isMe ? 1.05 : 0.9);
   label.position.set(0, 3.05, 0);
@@ -1740,7 +1746,7 @@ function update3D(){
     rec.grp.position.set(wX(rec.x), 0, wZ(rec.y));
     rec.grp.rotation.y = rec.rot;
     var remaining = Math.hypot(rec.tx - rec.x, rec.ty - rec.y);
-    animateAvatar(rec.grp, remaining > 3 && (Date.now() - rec.ts < 2500), t);
+    animateAvatar(rec.grp, (rec.moved || remaining > 3) && (Date.now() - rec.ts < 2500), t);
   });
 
   three.renderer.render(three.scene, three.camera);
