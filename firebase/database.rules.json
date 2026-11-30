@@ -1,0 +1,181 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "questions": {
+      ".read": "auth !== null",
+      "$grade": {
+        "$qid": {
+          ".write": "auth !== null && root.child('adminSessions').child(auth.uid).exists() && root.child('adminSessions').child(auth.uid).child('code').val() === root.child('config').child('adminCode').val() && root.child('adminSessions').child(auth.uid).child('ts').isNumber() && root.child('adminSessions').child(auth.uid).child('ts').val() > now - 86400000",
+          ".validate": "newData.hasChildren(['no', 'type', 'zone', 'points', 'text', 'options']) && newData.child('no').isNumber() && newData.child('no').val() >= 1 && newData.child('no').val() <= 40 && (newData.child('type').val() === 'pg' || newData.child('type').val() === 'menjodohkan' || newData.child('type').val() === 'bs' || newData.child('type').val() === 'uraian') && newData.child('zone').isNumber() && newData.child('zone').val() >= 1 && newData.child('zone').val() <= 5 && ((newData.child('zone').val() === 1 && newData.child('no').val() <= 8) || (newData.child('zone').val() === 2 && newData.child('no').val() >= 9 && newData.child('no').val() <= 16) || (newData.child('zone').val() === 3 && newData.child('no').val() >= 17 && newData.child('no').val() <= 24) || (newData.child('zone').val() === 4 && newData.child('no').val() >= 25 && newData.child('no').val() <= 32) || (newData.child('zone').val() === 5 && newData.child('no').val() >= 33)) && newData.child('points').isNumber() && ((newData.child('type').val() === 'pg' && newData.child('points').val() === 1) || (newData.child('type').val() === 'menjodohkan' && newData.child('points').val() === 3) || (newData.child('type').val() === 'bs' && newData.child('points').val() === 2) || (newData.child('type').val() === 'uraian' && newData.child('points').val() === 5)) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('options').hasChild('0') && newData.child('options').hasChild('1') && !newData.child('options').hasChild('4')",
+          "no": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40"
+          },
+          "type": {
+            ".validate": "newData.isString() && newData.val().matches(/^(pg|menjodohkan|bs|uraian)$/)"
+          },
+          "zone": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          },
+          "points": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0"
+          },
+          "options": {
+            "$idx": {
+              ".validate": "newData.isString() && newData.val().length > 0"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "keys": {
+      ".read": false,
+      "$grade": {
+        "$qid": {
+          ".write": "auth !== null && root.child('adminSessions').child(auth.uid).exists() && root.child('adminSessions').child(auth.uid).child('code').val() === root.child('config').child('adminCode').val() && root.child('adminSessions').child(auth.uid).child('ts').isNumber() && root.child('adminSessions').child(auth.uid).child('ts').val() > now - 86400000",
+          ".validate": "newData.hasChildren(['correct', 'explanation']) && newData.child('correct').isNumber() && newData.child('correct').val() >= 0 && newData.child('correct').val() <= 3 && !(newData.child('correct').val() >= 2 && !root.child('questions').child($grade).child($qid).child('options').hasChild('2')) && newData.child('explanation').isString() && newData.child('explanation').val().length > 0",
+          "correct": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "explanation": {
+            ".validate": "newData.isString() && newData.val().length > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "players": {
+      "$roomId": {
+        ".read": "auth !== null",
+        "$uid": {
+          ".write": "auth !== null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['name', 'color', 'x', 'y', 'zone', 'ts']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24 && newData.child('color').isString() && newData.child('color').val().matches(/^#[0-9a-fA-F]{6}$/) && newData.child('x').isNumber() && newData.child('y').isNumber() && newData.child('zone').isNumber() && newData.child('zone').val() >= 1 && newData.child('zone').val() <= 5 && newData.child('ts').isNumber() && newData.child('ts').val() > 0",
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+          },
+          "color": {
+            ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+          },
+          "x": {
+            ".validate": "newData.isNumber()"
+          },
+          "y": {
+            ".validate": "newData.isNumber()"
+          },
+          "zone": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          },
+          "ts": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "progress": {
+      "$roomId": {
+        ".read": "auth !== null",
+        ".indexOn": [
+          "score"
+        ],
+        "$uid": {
+          ".write": "auth !== null && auth.uid === $uid && ((!data.exists() && newData.child('score').val() === 0 && newData.child('hearts').val() === 3 && newData.child('zone').val() === 1 && newData.child('doneCount').val() === 0 && !newData.hasChild('done') && newData.child('lastQid').val() === '0' && newData.child('lastChoice').val() === -1 && $roomId === newData.child('grade').val() + newData.child('rombel').val()) || (data.exists() && (newData.child('name').val() === data.child('name').val() && newData.child('grade').val() === data.child('grade').val() && newData.child('rombel').val() === data.child('rombel').val() && newData.child('color').val() === data.child('color').val() && $roomId === newData.child('grade').val() + newData.child('rombel').val() && newData.child('lastQid').isString() && newData.child('lastQid').val().matches(/^[789](0[1-9]|[1-3][0-9]|40)$/) && newData.child('lastChoice').isNumber() && newData.child('lastChoice').val() >= 0 && newData.child('lastChoice').val() <= 3 && newData.child('zone').isNumber() && data.child('zone').isNumber() && newData.child('zone').val() >= 1 && newData.child('zone').val() <= 5 && data.child('hearts').isNumber() && data.child('hearts').val() >= 1 && data.child('score').isNumber() && newData.child('score').isNumber() && newData.child('hearts').isNumber() && newData.child('doneCount').isNumber() && data.child('doneCount').isNumber() && newData.child('updatedAt').isNumber() && root.child('questions').child(newData.child('grade').val()).child(newData.child('lastQid').val()).exists() && root.child('keys').child(newData.child('grade').val()).child(newData.child('lastQid').val()).exists() && root.child('attempts').child($roomId).child(auth.uid).child(newData.child('lastQid').val()).exists() && !data.child('done').hasChild(newData.child('lastQid').val()) && root.child('keys').child(newData.child('grade').val()).child(newData.child('lastQid').val()).child('correct').isNumber() && root.child('questions').child(newData.child('grade').val()).child(newData.child('lastQid').val()).child('points').isNumber() && ((newData.child('lastChoice').val() === root.child('keys').child(newData.child('grade').val()).child(newData.child('lastQid').val()).child('correct').val() && newData.child('score').val() === data.child('score').val() + root.child('questions').child(newData.child('grade').val()).child(newData.child('lastQid').val()).child('points').val() && newData.child('hearts').val() === data.child('hearts').val() && newData.child('doneCount').val() === data.child('doneCount').val() + 1 && newData.child('done').hasChild(newData.child('lastQid').val()) && (newData.child('zone').val() === data.child('zone').val() || (newData.child('zone').val() === data.child('zone').val() + 1 && data.child('doneCount').val() >= 8 * data.child('zone').val() && ((data.child('grade').val() === '7' && data.child('zone').val() === 1 && data.child('done').hasChild('701') && data.child('done').hasChild('702') && data.child('done').hasChild('703') && data.child('done').hasChild('704') && data.child('done').hasChild('705') && data.child('done').hasChild('706') && data.child('done').hasChild('707') && data.child('done').hasChild('708')) || (data.child('grade').val() === '7' && data.child('zone').val() === 2 && data.child('done').hasChild('709') && data.child('done').hasChild('710') && data.child('done').hasChild('711') && data.child('done').hasChild('712') && data.child('done').hasChild('713') && data.child('done').hasChild('714') && data.child('done').hasChild('715') && data.child('done').hasChild('716')) || (data.child('grade').val() === '7' && data.child('zone').val() === 3 && data.child('done').hasChild('717') && data.child('done').hasChild('718') && data.child('done').hasChild('719') && data.child('done').hasChild('720') && data.child('done').hasChild('721') && data.child('done').hasChild('722') && data.child('done').hasChild('723') && data.child('done').hasChild('724')) || (data.child('grade').val() === '7' && data.child('zone').val() === 4 && data.child('done').hasChild('725') && data.child('done').hasChild('726') && data.child('done').hasChild('727') && data.child('done').hasChild('728') && data.child('done').hasChild('729') && data.child('done').hasChild('730') && data.child('done').hasChild('731') && data.child('done').hasChild('732')) || (data.child('grade').val() === '7' && data.child('zone').val() === 5 && data.child('done').hasChild('733') && data.child('done').hasChild('734') && data.child('done').hasChild('735') && data.child('done').hasChild('736') && data.child('done').hasChild('737') && data.child('done').hasChild('738') && data.child('done').hasChild('739') && data.child('done').hasChild('740')) || (data.child('grade').val() === '8' && data.child('zone').val() === 1 && data.child('done').hasChild('801') && data.child('done').hasChild('802') && data.child('done').hasChild('803') && data.child('done').hasChild('804') && data.child('done').hasChild('805') && data.child('done').hasChild('806') && data.child('done').hasChild('807') && data.child('done').hasChild('808')) || (data.child('grade').val() === '8' && data.child('zone').val() === 2 && data.child('done').hasChild('809') && data.child('done').hasChild('810') && data.child('done').hasChild('811') && data.child('done').hasChild('812') && data.child('done').hasChild('813') && data.child('done').hasChild('814') && data.child('done').hasChild('815') && data.child('done').hasChild('816')) || (data.child('grade').val() === '8' && data.child('zone').val() === 3 && data.child('done').hasChild('817') && data.child('done').hasChild('818') && data.child('done').hasChild('819') && data.child('done').hasChild('820') && data.child('done').hasChild('821') && data.child('done').hasChild('822') && data.child('done').hasChild('823') && data.child('done').hasChild('824')) || (data.child('grade').val() === '8' && data.child('zone').val() === 4 && data.child('done').hasChild('825') && data.child('done').hasChild('826') && data.child('done').hasChild('827') && data.child('done').hasChild('828') && data.child('done').hasChild('829') && data.child('done').hasChild('830') && data.child('done').hasChild('831') && data.child('done').hasChild('832')) || (data.child('grade').val() === '8' && data.child('zone').val() === 5 && data.child('done').hasChild('833') && data.child('done').hasChild('834') && data.child('done').hasChild('835') && data.child('done').hasChild('836') && data.child('done').hasChild('837') && data.child('done').hasChild('838') && data.child('done').hasChild('839') && data.child('done').hasChild('840')) || (data.child('grade').val() === '9' && data.child('zone').val() === 1 && data.child('done').hasChild('901') && data.child('done').hasChild('902') && data.child('done').hasChild('903') && data.child('done').hasChild('904') && data.child('done').hasChild('905') && data.child('done').hasChild('906') && data.child('done').hasChild('907') && data.child('done').hasChild('908')) || (data.child('grade').val() === '9' && data.child('zone').val() === 2 && data.child('done').hasChild('909') && data.child('done').hasChild('910') && data.child('done').hasChild('911') && data.child('done').hasChild('912') && data.child('done').hasChild('913') && data.child('done').hasChild('914') && data.child('done').hasChild('915') && data.child('done').hasChild('916')) || (data.child('grade').val() === '9' && data.child('zone').val() === 3 && data.child('done').hasChild('917') && data.child('done').hasChild('918') && data.child('done').hasChild('919') && data.child('done').hasChild('920') && data.child('done').hasChild('921') && data.child('done').hasChild('922') && data.child('done').hasChild('923') && data.child('done').hasChild('924')) || (data.child('grade').val() === '9' && data.child('zone').val() === 4 && data.child('done').hasChild('925') && data.child('done').hasChild('926') && data.child('done').hasChild('927') && data.child('done').hasChild('928') && data.child('done').hasChild('929') && data.child('done').hasChild('930') && data.child('done').hasChild('931') && data.child('done').hasChild('932')) || (data.child('grade').val() === '9' && data.child('zone').val() === 5 && data.child('done').hasChild('933') && data.child('done').hasChild('934') && data.child('done').hasChild('935') && data.child('done').hasChild('936') && data.child('done').hasChild('937') && data.child('done').hasChild('938') && data.child('done').hasChild('939') && data.child('done').hasChild('940')))))) || (newData.child('lastChoice').val() !== root.child('keys').child(newData.child('grade').val()).child(newData.child('lastQid').val()).child('correct').val() && newData.child('score').val() === data.child('score').val() && newData.child('hearts').val() === data.child('hearts').val() - 1 && newData.child('hearts').val() >= 0 && newData.child('doneCount').val() === data.child('doneCount').val() && (newData.child('zone').val() === data.child('zone').val() || (newData.child('zone').val() === data.child('zone').val() + 1 && data.child('doneCount').val() >= 8 * data.child('zone').val() && ((data.child('grade').val() === '7' && data.child('zone').val() === 1 && data.child('done').hasChild('701') && data.child('done').hasChild('702') && data.child('done').hasChild('703') && data.child('done').hasChild('704') && data.child('done').hasChild('705') && data.child('done').hasChild('706') && data.child('done').hasChild('707') && data.child('done').hasChild('708')) || (data.child('grade').val() === '7' && data.child('zone').val() === 2 && data.child('done').hasChild('709') && data.child('done').hasChild('710') && data.child('done').hasChild('711') && data.child('done').hasChild('712') && data.child('done').hasChild('713') && data.child('done').hasChild('714') && data.child('done').hasChild('715') && data.child('done').hasChild('716')) || (data.child('grade').val() === '7' && data.child('zone').val() === 3 && data.child('done').hasChild('717') && data.child('done').hasChild('718') && data.child('done').hasChild('719') && data.child('done').hasChild('720') && data.child('done').hasChild('721') && data.child('done').hasChild('722') && data.child('done').hasChild('723') && data.child('done').hasChild('724')) || (data.child('grade').val() === '7' && data.child('zone').val() === 4 && data.child('done').hasChild('725') && data.child('done').hasChild('726') && data.child('done').hasChild('727') && data.child('done').hasChild('728') && data.child('done').hasChild('729') && data.child('done').hasChild('730') && data.child('done').hasChild('731') && data.child('done').hasChild('732')) || (data.child('grade').val() === '7' && data.child('zone').val() === 5 && data.child('done').hasChild('733') && data.child('done').hasChild('734') && data.child('done').hasChild('735') && data.child('done').hasChild('736') && data.child('done').hasChild('737') && data.child('done').hasChild('738') && data.child('done').hasChild('739') && data.child('done').hasChild('740')) || (data.child('grade').val() === '8' && data.child('zone').val() === 1 && data.child('done').hasChild('801') && data.child('done').hasChild('802') && data.child('done').hasChild('803') && data.child('done').hasChild('804') && data.child('done').hasChild('805') && data.child('done').hasChild('806') && data.child('done').hasChild('807') && data.child('done').hasChild('808')) || (data.child('grade').val() === '8' && data.child('zone').val() === 2 && data.child('done').hasChild('809') && data.child('done').hasChild('810') && data.child('done').hasChild('811') && data.child('done').hasChild('812') && data.child('done').hasChild('813') && data.child('done').hasChild('814') && data.child('done').hasChild('815') && data.child('done').hasChild('816')) || (data.child('grade').val() === '8' && data.child('zone').val() === 3 && data.child('done').hasChild('817') && data.child('done').hasChild('818') && data.child('done').hasChild('819') && data.child('done').hasChild('820') && data.child('done').hasChild('821') && data.child('done').hasChild('822') && data.child('done').hasChild('823') && data.child('done').hasChild('824')) || (data.child('grade').val() === '8' && data.child('zone').val() === 4 && data.child('done').hasChild('825') && data.child('done').hasChild('826') && data.child('done').hasChild('827') && data.child('done').hasChild('828') && data.child('done').hasChild('829') && data.child('done').hasChild('830') && data.child('done').hasChild('831') && data.child('done').hasChild('832')) || (data.child('grade').val() === '8' && data.child('zone').val() === 5 && data.child('done').hasChild('833') && data.child('done').hasChild('834') && data.child('done').hasChild('835') && data.child('done').hasChild('836') && data.child('done').hasChild('837') && data.child('done').hasChild('838') && data.child('done').hasChild('839') && data.child('done').hasChild('840')) || (data.child('grade').val() === '9' && data.child('zone').val() === 1 && data.child('done').hasChild('901') && data.child('done').hasChild('902') && data.child('done').hasChild('903') && data.child('done').hasChild('904') && data.child('done').hasChild('905') && data.child('done').hasChild('906') && data.child('done').hasChild('907') && data.child('done').hasChild('908')) || (data.child('grade').val() === '9' && data.child('zone').val() === 2 && data.child('done').hasChild('909') && data.child('done').hasChild('910') && data.child('done').hasChild('911') && data.child('done').hasChild('912') && data.child('done').hasChild('913') && data.child('done').hasChild('914') && data.child('done').hasChild('915') && data.child('done').hasChild('916')) || (data.child('grade').val() === '9' && data.child('zone').val() === 3 && data.child('done').hasChild('917') && data.child('done').hasChild('918') && data.child('done').hasChild('919') && data.child('done').hasChild('920') && data.child('done').hasChild('921') && data.child('done').hasChild('922') && data.child('done').hasChild('923') && data.child('done').hasChild('924')) || (data.child('grade').val() === '9' && data.child('zone').val() === 4 && data.child('done').hasChild('925') && data.child('done').hasChild('926') && data.child('done').hasChild('927') && data.child('done').hasChild('928') && data.child('done').hasChild('929') && data.child('done').hasChild('930') && data.child('done').hasChild('931') && data.child('done').hasChild('932')) || (data.child('grade').val() === '9' && data.child('zone').val() === 5 && data.child('done').hasChild('933') && data.child('done').hasChild('934') && data.child('done').hasChild('935') && data.child('done').hasChild('936') && data.child('done').hasChild('937') && data.child('done').hasChild('938') && data.child('done').hasChild('939') && data.child('done').hasChild('940'))))))))) || (data.exists() && newData.child('name').val() === data.child('name').val() && newData.child('grade').val() === data.child('grade').val() && newData.child('rombel').val() === data.child('rombel').val() && newData.child('color').val() === data.child('color').val() && $roomId === newData.child('grade').val() + newData.child('rombel').val() && newData.child('score').val() === data.child('score').val() && newData.child('hearts').val() === data.child('hearts').val() && newData.child('lastQid').val() === data.child('lastQid').val() && newData.child('lastChoice').val() === data.child('lastChoice').val() && newData.child('doneCount').val() === data.child('doneCount').val() && data.child('doneCount').val() >= 8 * data.child('zone').val() && newData.child('zone').isNumber() && data.child('zone').isNumber() && newData.child('zone').val() === data.child('zone').val() + 1 && newData.child('zone').val() <= 5 && newData.child('updatedAt').isNumber() && ((data.child('grade').val() === '7' && data.child('zone').val() === 1 && data.child('done').hasChild('701') && data.child('done').hasChild('702') && data.child('done').hasChild('703') && data.child('done').hasChild('704') && data.child('done').hasChild('705') && data.child('done').hasChild('706') && data.child('done').hasChild('707') && data.child('done').hasChild('708')) || (data.child('grade').val() === '7' && data.child('zone').val() === 2 && data.child('done').hasChild('709') && data.child('done').hasChild('710') && data.child('done').hasChild('711') && data.child('done').hasChild('712') && data.child('done').hasChild('713') && data.child('done').hasChild('714') && data.child('done').hasChild('715') && data.child('done').hasChild('716')) || (data.child('grade').val() === '7' && data.child('zone').val() === 3 && data.child('done').hasChild('717') && data.child('done').hasChild('718') && data.child('done').hasChild('719') && data.child('done').hasChild('720') && data.child('done').hasChild('721') && data.child('done').hasChild('722') && data.child('done').hasChild('723') && data.child('done').hasChild('724')) || (data.child('grade').val() === '7' && data.child('zone').val() === 4 && data.child('done').hasChild('725') && data.child('done').hasChild('726') && data.child('done').hasChild('727') && data.child('done').hasChild('728') && data.child('done').hasChild('729') && data.child('done').hasChild('730') && data.child('done').hasChild('731') && data.child('done').hasChild('732')) || (data.child('grade').val() === '7' && data.child('zone').val() === 5 && data.child('done').hasChild('733') && data.child('done').hasChild('734') && data.child('done').hasChild('735') && data.child('done').hasChild('736') && data.child('done').hasChild('737') && data.child('done').hasChild('738') && data.child('done').hasChild('739') && data.child('done').hasChild('740')) || (data.child('grade').val() === '8' && data.child('zone').val() === 1 && data.child('done').hasChild('801') && data.child('done').hasChild('802') && data.child('done').hasChild('803') && data.child('done').hasChild('804') && data.child('done').hasChild('805') && data.child('done').hasChild('806') && data.child('done').hasChild('807') && data.child('done').hasChild('808')) || (data.child('grade').val() === '8' && data.child('zone').val() === 2 && data.child('done').hasChild('809') && data.child('done').hasChild('810') && data.child('done').hasChild('811') && data.child('done').hasChild('812') && data.child('done').hasChild('813') && data.child('done').hasChild('814') && data.child('done').hasChild('815') && data.child('done').hasChild('816')) || (data.child('grade').val() === '8' && data.child('zone').val() === 3 && data.child('done').hasChild('817') && data.child('done').hasChild('818') && data.child('done').hasChild('819') && data.child('done').hasChild('820') && data.child('done').hasChild('821') && data.child('done').hasChild('822') && data.child('done').hasChild('823') && data.child('done').hasChild('824')) || (data.child('grade').val() === '8' && data.child('zone').val() === 4 && data.child('done').hasChild('825') && data.child('done').hasChild('826') && data.child('done').hasChild('827') && data.child('done').hasChild('828') && data.child('done').hasChild('829') && data.child('done').hasChild('830') && data.child('done').hasChild('831') && data.child('done').hasChild('832')) || (data.child('grade').val() === '8' && data.child('zone').val() === 5 && data.child('done').hasChild('833') && data.child('done').hasChild('834') && data.child('done').hasChild('835') && data.child('done').hasChild('836') && data.child('done').hasChild('837') && data.child('done').hasChild('838') && data.child('done').hasChild('839') && data.child('done').hasChild('840')) || (data.child('grade').val() === '9' && data.child('zone').val() === 1 && data.child('done').hasChild('901') && data.child('done').hasChild('902') && data.child('done').hasChild('903') && data.child('done').hasChild('904') && data.child('done').hasChild('905') && data.child('done').hasChild('906') && data.child('done').hasChild('907') && data.child('done').hasChild('908')) || (data.child('grade').val() === '9' && data.child('zone').val() === 2 && data.child('done').hasChild('909') && data.child('done').hasChild('910') && data.child('done').hasChild('911') && data.child('done').hasChild('912') && data.child('done').hasChild('913') && data.child('done').hasChild('914') && data.child('done').hasChild('915') && data.child('done').hasChild('916')) || (data.child('grade').val() === '9' && data.child('zone').val() === 3 && data.child('done').hasChild('917') && data.child('done').hasChild('918') && data.child('done').hasChild('919') && data.child('done').hasChild('920') && data.child('done').hasChild('921') && data.child('done').hasChild('922') && data.child('done').hasChild('923') && data.child('done').hasChild('924')) || (data.child('grade').val() === '9' && data.child('zone').val() === 4 && data.child('done').hasChild('925') && data.child('done').hasChild('926') && data.child('done').hasChild('927') && data.child('done').hasChild('928') && data.child('done').hasChild('929') && data.child('done').hasChild('930') && data.child('done').hasChild('931') && data.child('done').hasChild('932')) || (data.child('grade').val() === '9' && data.child('zone').val() === 5 && data.child('done').hasChild('933') && data.child('done').hasChild('934') && data.child('done').hasChild('935') && data.child('done').hasChild('936') && data.child('done').hasChild('937') && data.child('done').hasChild('938') && data.child('done').hasChild('939') && data.child('done').hasChild('940')))) || (data.exists() && newData.child('name').val() === data.child('name').val() && newData.child('grade').val() === data.child('grade').val() && newData.child('rombel').val() === data.child('rombel').val() && newData.child('color').val() === data.child('color').val() && $roomId === newData.child('grade').val() + newData.child('rombel').val() && data.child('hearts').val() === 0 && newData.child('score').val() === 0 && newData.child('hearts').val() === 3 && newData.child('zone').val() === 1 && newData.child('doneCount').val() === 0 && !newData.hasChild('done') && newData.child('lastQid').val() === '0' && newData.child('lastChoice').val() === -1 && newData.child('updatedAt').isNumber()))",
+          ".validate": "newData.hasChildren(['name', 'grade', 'rombel', 'color', 'score', 'hearts', 'zone', 'doneCount', 'lastQid', 'lastChoice', 'updatedAt']) && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 24 && (newData.child('grade').val() === '7' || newData.child('grade').val() === '8' || newData.child('grade').val() === '9') && (newData.child('rombel').val() === 'A' || newData.child('rombel').val() === 'B' || newData.child('rombel').val() === 'C') && newData.child('color').isString() && newData.child('color').val().matches(/^#[0-9a-fA-F]{6}$/) && newData.child('score').isNumber() && newData.child('score').val() >= 0 && newData.child('score').val() <= 75 && newData.child('hearts').isNumber() && newData.child('hearts').val() >= 0 && newData.child('hearts').val() <= 3 && newData.child('zone').isNumber() && newData.child('zone').val() >= 1 && newData.child('zone').val() <= 5 && newData.child('doneCount').isNumber() && newData.child('doneCount').val() >= 0 && newData.child('doneCount').val() <= 40 && newData.child('lastQid').isString() && (newData.child('lastQid').val() === '0' || newData.child('lastQid').val().matches(/^[789](0[1-9]|[1-3][0-9]|40)$/)) && newData.child('lastChoice').isNumber() && newData.child('lastChoice').val() >= -1 && newData.child('lastChoice').val() <= 3 && newData.child('updatedAt').isNumber() && newData.child('updatedAt').val() > 0 && (!newData.hasChild('done') || newData.child('done').hasChildren())",
+          "done": {
+            "$qid": {
+              ".validate": "newData.isBoolean() && newData.val() === true"
+            }
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24"
+          },
+          "grade": {
+            ".validate": "newData.isString() && newData.val().matches(/^(7|8|9)$/)"
+          },
+          "rombel": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Z]$/)"
+          },
+          "color": {
+            ".validate": "newData.isString() && newData.val().matches(/^#[0-9a-fA-F]{6}$/)"
+          },
+          "score": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 75"
+          },
+          "hearts": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+          },
+          "zone": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 5"
+          },
+          "doneCount": {
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 40"
+          },
+          "lastQid": {
+            ".validate": "newData.isString() && newData.val().matches(/^([7-9][0-9]{2}|0)$/)"
+          },
+          "lastChoice": {
+            ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 3"
+          },
+          "updatedAt": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "attempts": {
+      "$roomId": {
+        "$uid": {
+          ".read": "auth !== null && auth.uid === $uid",
+          "$qid": {
+            "$pushId": {
+              ".write": "auth !== null && auth.uid === $uid && !data.exists()",
+              ".validate": "newData.hasChildren(['choice', 'ts']) && newData.child('choice').isNumber() && newData.child('choice').val() >= 0 && newData.child('choice').val() <= 3 && newData.child('ts').isNumber() && newData.child('ts').val() > 0 && newData.child('ts').val() <= now + 60000",
+              "choice": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
+              },
+              "ts": {
+                ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now + 60000"
+              },
+              "$other": {
+                ".validate": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "config": {
+      ".read": false,
+      ".write": false
+    },
+    "adminSessions": {
+      "$uid": {
+        ".read": "auth !== null && auth.uid === $uid",
+        ".write": "auth !== null && auth.uid === $uid && newData.child('code').isString() && newData.child('code').val() === root.child('config').child('adminCode').val() && newData.child('ts').isNumber() && newData.child('ts').val() <= now + 300000",
+        ".validate": "newData.hasChildren(['code', 'ts']) && newData.child('code').isString() && newData.child('code').val().length > 0 && newData.child('ts').isNumber()",
+        "code": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+        "ts": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}
