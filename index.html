@@ -644,6 +644,70 @@ var ZONES = [
   { name: "Gerbang Raja Bug", icon: "👑" }
 ];
 /* ============================================================
+   TEMA PER ZONA — tiap zona punya suasana visual sendiri
+   (langit, kabut, cahaya, tint tanah, awan, dekorasi khas).
+   Langit kelima tema sengaja dibuat BERBEDA satu sama lain.
+   Dekorasi dibangun sekali di init3D (buildZoneDecorations)
+   sebagai 5 grup; hanya grup zona aktif yang terlihat.
+   Dekorasi murni visual — TIDAK masuk OBSTACLES, tidak
+   menghalangi jalan dan tidak mengubah tabrakan.
+   ============================================================ */
+var ZONE_THEMES = [
+  { /* 1 — Lembah Data: taman siang seperti semula */
+    sky: 0x87ceeb, fog: 0x87ceeb, fogNear: 80, fogFar: 180,
+    hemiSky: 0xcfeeff, hemiGround: 0x5d8a48, hemiI: 0.85,
+    sunColor: 0xfff3d6, sunI: 1.05, sunPos: [26, 42, 18],
+    groundTint: 0xffffff, cloud: 0xffffff, stars: false },
+  { /* 2 — Hutan Fungsi: hutan lebat, hijau gelap, cahaya redup */
+    sky: 0x2f5d3c, fog: 0x2f4d36, fogNear: 50, fogFar: 140,
+    hemiSky: 0x9fd6a8, hemiGround: 0x1e3a24, hemiI: 0.6,
+    sunColor: 0xffe9b0, sunI: 0.7, sunPos: [22, 38, 14],
+    groundTint: 0x93b183, cloud: 0xdfe8d8, stars: false },
+  { /* 3 — Sungai Bilangan: nuansa air biru-tosca */
+    sky: 0x4fc3e8, fog: 0x7fd4e8, fogNear: 70, fogFar: 170,
+    hemiSky: 0xbfefff, hemiGround: 0x4a7a8a, hemiI: 0.9,
+    sunColor: 0xfff0c0, sunI: 1.0, sunPos: [26, 42, 18],
+    groundTint: 0xd8e6da, cloud: 0xf2fbff, stars: false },
+  { /* 4 — Menara Struktur Data: senja oranye-ungu */
+    sky: 0xf28c4a, fog: 0xe07840, fogNear: 60, fogFar: 160,
+    hemiSky: 0xffd9b0, hemiGround: 0x6b4a3a, hemiI: 0.7,
+    sunColor: 0xff9a3c, sunI: 1.2, sunPos: [30, 14, 10],
+    groundTint: 0xeac9a8, cloud: 0xffd9c2, stars: false },
+  { /* 5 — Gerbang Raja Bug: malam hari, langit gelap + bintang */
+    sky: 0x0b1026, fog: 0x0b1026, fogNear: 50, fogFar: 150,
+    hemiSky: 0x8fa8ff, hemiGround: 0x1a2340, hemiI: 0.55,
+    sunColor: 0x9db8ff, sunI: 0.45, sunPos: [20, 36, 14],
+    groundTint: 0x7d88b0, cloud: 0x5a6a9a, stars: true }
+];
+/* Terapkan tema zona n ke scene (langsung set nilai — tanpa crossfade).
+   Dipanggil dari goToZone(), saat sesi dipulihkan, saat reset, dan
+   sekali di akhir init3D. Kristal portal tetap terlihat di semua tema
+   karena materialnya emissive (lihat update3D). */
+function applyZoneTheme(n){
+  if (!three) return;
+  var th = ZONE_THEMES[(n || 1) - 1] || ZONE_THEMES[0];
+  three.scene.background.setHex(th.sky);
+  if (three.scene.fog){
+    three.scene.fog.color.setHex(th.fog);
+    three.scene.fog.near = th.fogNear;
+    three.scene.fog.far = th.fogFar;
+  }
+  if (three.hemi){
+    three.hemi.color.setHex(th.hemiSky);
+    three.hemi.groundColor.setHex(th.hemiGround);
+    three.hemi.intensity = th.hemiI;
+  }
+  if (three.sun){
+    three.sun.color.setHex(th.sunColor);
+    three.sun.intensity = th.sunI;
+    three.sun.position.set(th.sunPos[0], th.sunPos[1], th.sunPos[2]);
+  }
+  if (three.groundMat) three.groundMat.color.setHex(th.groundTint);
+  if (three.cloudMat) three.cloudMat.color.setHex(th.cloud);
+  if (three.themeGroups) three.themeGroups.forEach(function(g, i){ g.visible = (i === (n || 1) - 1); });
+  if (three.stars) three.stars.visible = !!th.stars;
+}
+/* ============================================================
    SOAL DARI FIREBASE RTDB — bank soal TIDAK ADA di file ini.
    Soal dibaca dari questions/{grade} saat login (sekali baca),
    TANPA kunci jawaban dan TANPA pembahasan: keduanya hanya ada
@@ -817,7 +881,7 @@ var FB = {
   heartbeatTimer: null, playersTimer: null, rankTimer: null
 };
 var SESSION_KEY = "misiAsasSession";
-var otherAvatars = {}; /* uid -> {grp, name, color, x, y, ts, moved} */
+var otherAvatars = {}; /* uid -> {grp, name, color, x, y, tx, ty, rot, trot, ts} — x/y/rot = posisi tampil (diinterpolasi), tx/ty/trot = target dari server */
 var roomRows = [];     /* baris papan peringkat kelas (dari server) */
 
 /* Akses aman ke global dari config.js (var di sana; bila config.js
@@ -931,25 +995,38 @@ function tryZoneAdvanceFrom(p){
 }
 function tryZoneAdvance(){ return tryZoneAdvanceFrom(FB.progress); }
 
+/* Selisih sudut terpendek antara dua arah hadap (radian, -π..π) —
+   dipakai untuk mendeteksi perubahan arah dan interpolasi rotasi. */
+function angleDiff(a, b){
+  var d = (a - b) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return d;
+}
 /* ---------------- Presence + posisi ---------------- */
 function writePresence(){
   if (!FB.playersRef || !FB.uid) return;
   FB.playersRef.set({
     name: state.name, color: state.color,
     x: Math.round(state.px), y: Math.round(state.py),
+    rot: Math.round((state.faceAngle || 0) * 100) / 100,
     zone: currentZone, ts: Date.now()
   }).catch(function(){ /* gagal kirim posisi: abaikan, heartbeat mencoba lagi */ });
 }
-/* Dipanggil tiap frame dari loop(); kirim hanya bila >=500 ms sejak kirim
-   terakhir DAN posisi berubah material (>=6 px) atau zona berubah. */
+/* Dipanggil tiap frame dari loop(); kirim hanya bila >=300 ms sejak kirim
+   terakhir DAN posisi berubah material (>=6 px), arah hadap berubah
+   material (>0.15 rad — supaya berputar di tempat ikut terlihat), atau
+   zona berubah. */
 function maybeSendPosition(){
   if (!FB.presenceOn || !state.started) return;
   var now = Date.now();
-  if (now - FB.lastPosSent < 500) return;
+  if (now - FB.lastPosSent < 300) return;
+  var rot = state.faceAngle || 0;
   var dx = FB.lastPosX == null ? 999 : Math.abs(state.px - FB.lastPosX);
   var dy = FB.lastPosY == null ? 999 : Math.abs(state.py - FB.lastPosY);
-  if (dx < 6 && dy < 6 && currentZone === FB.lastZoneSent) return;
-  FB.lastPosSent = now; FB.lastPosX = state.px; FB.lastPosY = state.py; FB.lastZoneSent = currentZone;
+  var drot = FB.lastRotSent == null ? 999 : Math.abs(angleDiff(rot, FB.lastRotSent));
+  if (dx < 6 && dy < 6 && drot <= 0.15 && currentZone === FB.lastZoneSent) return;
+  FB.lastPosSent = now; FB.lastPosX = state.px; FB.lastPosY = state.py; FB.lastZoneSent = currentZone; FB.lastRotSent = rot;
   writePresence();
 }
 function startPresence(){
@@ -959,7 +1036,7 @@ function startPresence(){
   /* Catat posisi awal sebagai "sudah terkirim" supaya maybeSendPosition()
      tidak langsung mengirim duplikat tepat setelah login (lastPosX null
      membuat hitungan jarak pertama selalu 999). */
-  FB.lastPosSent = Date.now(); FB.lastPosX = state.px; FB.lastPosY = state.py; FB.lastZoneSent = currentZone;
+  FB.lastPosSent = Date.now(); FB.lastPosX = state.px; FB.lastPosY = state.py; FB.lastZoneSent = currentZone; FB.lastRotSent = state.faceAngle || 0;
   if (FB.heartbeatTimer) clearInterval(FB.heartbeatTimer);
   FB.heartbeatTimer = setInterval(function(){
     if (!FB.presenceOn || !FB.playersRef) return;
@@ -1003,20 +1080,30 @@ function onPlayersSnapshot(snap){
     var p = val[uid];
     if (!p || typeof p.ts !== "number" || now - p.ts > 30000){ removeOtherAvatar(uid); return; }
     if (!three) return;
+    var rot = (typeof p.rot === "number") ? p.rot : 0;
     var rec = otherAvatars[uid];
     if (!rec){
       var grp = makeAvatar3D(p.color || "#888888", p.name || "Pemain", false);
+      /* avatar baru langsung diposisikan di target (tanpa interpolasi dari titik 0) */
+      grp.position.set(wX(p.x), 0, wZ(p.y));
+      grp.rotation.y = rot;
       three.scene.add(grp);
-      otherAvatars[uid] = { grp: grp, name: p.name, color: p.color, x: p.x, y: p.y, ts: p.ts, moved: false };
+      otherAvatars[uid] = { grp: grp, name: p.name, color: p.color,
+        x: p.x, y: p.y, tx: p.x, ty: p.y, rot: rot, trot: rot, ts: p.ts };
     } else {
       if (rec.name !== p.name || rec.color !== p.color){
         three.scene.remove(rec.grp);
         rec.grp = makeAvatar3D(p.color || "#888888", p.name || "Pemain", false);
+        rec.grp.position.set(wX(rec.x), 0, wZ(rec.y));
+        rec.grp.rotation.y = rec.rot;
         three.scene.add(rec.grp);
         rec.name = p.name; rec.color = p.color;
       }
-      rec.moved = (rec.x !== p.x || rec.y !== p.y);
-      rec.x = p.x; rec.y = p.y; rec.ts = p.ts;
+      /* hanya posisi/rotasi TARGET yang diperbarui — posisi tampil
+         diinterpolasi menuju target di update3D (tanpa snap) */
+      rec.tx = p.x; rec.ty = p.y;
+      if (typeof p.rot === "number") rec.trot = p.rot;
+      rec.ts = p.ts;
     }
   });
   Object.keys(otherAvatars).forEach(function(uid){ if (!val[uid]) removeOtherAvatar(uid); });
@@ -1079,6 +1166,7 @@ function startGameSession(name, grade, rombel, color){
       var isNew = (p.lastQid === "0" && p.doneCount === 0 && p.score === 0);
       var nameChanged = (p.name !== name);
       currentZone = p.zone || 1;
+      applyZoneTheme(currentZone);
       state = freshState(p.name, p.grade + p.rombel, p.color);
       state.started = true;
       state.score = p.score; state.hearts = p.hearts;
@@ -1279,6 +1367,107 @@ function rebuildPortals3D(){
   three.portals = buildPortals3D(three.scene);
 }
 
+/* Dekorasi khas tiap zona — 5 grup, dibangun sekali; hanya grup zona
+   aktif yang terlihat (diatur applyZoneTheme). Posisi tile dipilih
+   bebas dari OBSTACLES, PORTAL_SPOTS, jalan, gerbang, dan spawn.
+   Semua dekorasi murni visual: tidak masuk OBSTACLES. */
+function buildZoneDecorations(scene){
+  var groups = [];
+  function decoTree(cx, cz, dark){
+    var g = new THREE.Group();
+    g.add(box(0.55, 1.3, 0.55, 0x7a5230, 0, 0.65, 0));
+    g.add(box(2.1, 1.7, 2.1, dark ? 0x1e5c2a : 0x2e7d32, 0, 2.1, 0));
+    g.add(box(1.5, 1.1, 1.5, dark ? 0x2e7d32 : 0x43a047, 0, 3.2, 0));
+    g.position.set(cx, 0, cz);
+    return g;
+  }
+  function decoFlower(cx, cz, color){
+    var g = new THREE.Group();
+    g.add(box(0.12, 0.55, 0.12, 0x2e7d32, 0, 0.28, 0));
+    g.add(box(0.55, 0.35, 0.55, color, 0, 0.65, 0));
+    g.position.set(cx, 0, cz);
+    return g;
+  }
+  function decoPond(cx, cz){
+    var g = new THREE.Group();
+    g.add(box(2 * TW, 0.22, 2 * TW, 0x3a97bd, 0, 0.08, 0));
+    var w = box(2 * TW - 0.3, 0.14, 2 * TW - 0.3, 0x4db6d9, 0, 0.2, 0, { rough: 0.25 });
+    w.castShadow = false; g.add(w);
+    g.add(box(0.9, 0.08, 0.9, 0x2e7d32, -0.8, 0.28, 0.6));
+    g.position.set(cx, 0, cz);
+    return g;
+  }
+  function decoPillar(cx, cz){
+    var g = new THREE.Group();
+    g.add(box(1.4, 0.4, 1.4, 0x6e6e80, 0, 0.2, 0));
+    g.add(box(1.0, 4.5, 1.0, 0x8d8d9e, 0, 2.45, 0));
+    g.add(box(1.4, 0.4, 1.4, 0x6e6e80, 0, 4.7, 0));
+    g.position.set(cx, 0, cz);
+    return g;
+  }
+  function decoTorch(cx, cz){
+    var g = new THREE.Group();
+    g.add(box(0.18, 1.6, 0.18, 0x4a3520, 0, 0.8, 0));
+    g.add(box(0.45, 0.6, 0.45, 0xffa040, 0, 1.85, 0, { emissive: 0xff7b1c, emissiveI: 1.4 }));
+    g.position.set(cx, 0, cz);
+    return g;
+  }
+  function decoGlowCrystal(cx, cz, color, emissive){
+    var g = new THREE.Group();
+    var m = new THREE.Mesh(new THREE.OctahedronGeometry(0.7),
+      new THREE.MeshStandardMaterial({ color: color, emissive: emissive, emissiveIntensity: 1.2, roughness: 0.25 }));
+    m.position.y = 1.4; m.castShadow = true; g.add(m);
+    g.position.set(cx, 0, cz);
+    return g;
+  }
+  /* Zona 1 — taman: bunga warna-warni */
+  var g1 = new THREE.Group();
+  [[5, 8, 0xff6fa5], [17, 4, 0xffd93b], [27, 11, 0xff5a5a], [2, 14, 0xc084fc],
+   [22, 23, 0xff9f43], [31, 16, 0xffffff], [13, 24, 0x4dd0e1], [5, 6, 0xe879f9]
+  ].forEach(function(f){ g1.add(decoFlower(tileCX(f[0], 1), tileCZ(f[1], 1), f[2])); });
+  groups.push(g1);
+  /* Zona 2 — hutan lebat: pohon ekstra yang rapat */
+  var g2 = new THREE.Group();
+  [[5, 8], [17, 4], [27, 11], [2, 14], [22, 23], [31, 16], [13, 24], [5, 6],
+   [34, 8], [25, 2], [16, 26], [38, 12], [8, 17], [21, 16]
+  ].forEach(function(t){ g2.add(decoTree(tileCX(t[0], 1), tileCZ(t[1], 1), true)); });
+  groups.push(g2);
+  /* Zona 3 — sungai: kolam air ekstra */
+  var g3 = new THREE.Group();
+  [[5, 8], [27, 11], [22, 23], [13, 24]].forEach(function(t){
+    g3.add(decoPond(tileCX(t[0], 2), tileCZ(t[1], 2)));
+  });
+  groups.push(g3);
+  /* Zona 4 — menara: pilar batu */
+  var g4 = new THREE.Group();
+  [[5, 8], [17, 4], [27, 11], [2, 14], [22, 23], [31, 16]].forEach(function(t){
+    g4.add(decoPillar(tileCX(t[0], 1), tileCZ(t[1], 1)));
+  });
+  groups.push(g4);
+  /* Zona 5 — malam: obor + kristal bercahaya */
+  var g5 = new THREE.Group();
+  [[5, 8], [27, 11], [22, 23], [13, 24]].forEach(function(t){
+    g5.add(decoTorch(tileCX(t[0], 1), tileCZ(t[1], 1)));
+  });
+  [[17, 4, 0x22d3ee, 0x22d3ee], [2, 14, 0xa855f7, 0x7c3aed], [31, 16, 0x22d3ee, 0x22d3ee]
+  ].forEach(function(c){ g5.add(decoGlowCrystal(tileCX(c[0], 1), tileCZ(c[1], 1), c[2], c[3])); });
+  groups.push(g5);
+  groups.forEach(function(g){ scene.add(g); });
+  /* Bintang untuk tema malam (zona 5) — titik-titik putih di langit */
+  var starCount = 260, pos = new Float32Array(starCount * 3);
+  for (var i = 0; i < starCount; i++){
+    pos[i * 3] = (Math.random() - 0.5) * 110;
+    pos[i * 3 + 1] = 26 + Math.random() * 22;
+    pos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+  }
+  var starGeo = new THREE.BufferGeometry();
+  starGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  var stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.4 }));
+  stars.visible = false;
+  scene.add(stars);
+  return { groups: groups, stars: stars };
+}
+
 function init3D(){
   var container = document.getElementById("game3d");
   if (typeof THREE === "undefined"){
@@ -1297,7 +1486,8 @@ function init3D(){
 
   var camera = new THREE.PerspectiveCamera(55, 10 / 7, 0.1, 300);
 
-  scene.add(new THREE.HemisphereLight(0xcfeeff, 0x5d8a48, 0.85));
+  var hemi = new THREE.HemisphereLight(0xcfeeff, 0x5d8a48, 0.85);
+  scene.add(hemi);
   var sun = new THREE.DirectionalLight(0xfff3d6, 1.05);
   sun.position.set(26, 42, 18);
   sun.castShadow = true;
@@ -1308,9 +1498,10 @@ function init3D(){
   scene.add(sun);
 
   /* tanah baseplate ber-stud */
+  var groundMat = new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 0.95 });
   var ground = new THREE.Mesh(
     new THREE.BoxGeometry(COLS * TW, 0.5, ROWS * TW),
-    new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 0.95 })
+    groundMat
   );
   ground.position.y = -0.25;
   ground.receiveShadow = true;
@@ -1396,6 +1587,11 @@ function init3D(){
   var crownIcon = makeEmojiSprite("👑", 1.1); crownIcon.position.set(gx, 2.2, gz); crownIcon.visible = false; gateGrp.add(crownIcon);
   scene.add(gateGrp);
 
+  /* dekorasi khas tiap zona — hanya grup zona aktif yang terlihat */
+  var zoneDeco = buildZoneDecorations(scene);
+  var themeGroups = zoneDeco.groups;
+  var stars = zoneDeco.stars;
+
   /* portal kristal — satu kristal per soal, dibangun oleh buildPortals3D
      supaya jumlahnya selalu mengikuti jumlah soal (termasuk editan admin) */
   var portals = buildPortals3D(scene);
@@ -1412,7 +1608,12 @@ function init3D(){
 
   three = { scene: scene, camera: camera, renderer: renderer, container: container,
             player: player, portals: portals,
-            doorMat: doorMat, lockIcon: lockIcon, crownIcon: crownIcon, camPos: null };
+            doorMat: doorMat, lockIcon: lockIcon, crownIcon: crownIcon, camPos: null,
+            hemi: hemi, sun: sun, groundMat: groundMat, cloudMat: cloudMat,
+            themeGroups: themeGroups, stars: stars };
+
+  /* tema awal = zona 1 (juga mengatur visibilitas grup dekorasi) */
+  applyZoneTheme(1);
 
   /* Kontrol kamera fleksibel: seret SATU jari/mouse di mana saja pada
      layar untuk memutar tampilan (kiri-kanan memutar, atas-bawah mengatur
@@ -1527,12 +1728,19 @@ function update3D(){
   three.camera.position.copy(three.camPos);
   three.camera.lookAt(target);
 
-  /* avatar pemain lain (multiplayer): posisi dari presence, animasi jalan
-     hanya bila ada update posisi segar (<2,5 detik) */
+  /* avatar pemain lain (multiplayer): interpolasi halus menuju target
+     dari presence (bukan snap) + rotasi shortest-angle, supaya gerakan
+     terlihat mulus di layar pemain lain. Animasi jalan aktif selama
+     avatar masih meluncur menuju target dan datanya segar (<2,5 detik). */
   Object.keys(otherAvatars).forEach(function(uid){
     var rec = otherAvatars[uid];
+    rec.x += (rec.tx - rec.x) * 0.25;
+    rec.y += (rec.ty - rec.y) * 0.25;
+    rec.rot += angleDiff(rec.trot, rec.rot) * 0.25;
     rec.grp.position.set(wX(rec.x), 0, wZ(rec.y));
-    animateAvatar(rec.grp, rec.moved && (Date.now() - rec.ts < 2500), t);
+    rec.grp.rotation.y = rec.rot;
+    var remaining = Math.hypot(rec.tx - rec.x, rec.ty - rec.y);
+    animateAvatar(rec.grp, remaining > 3 && (Date.now() - rec.ts < 2500), t);
   });
 
   three.renderer.render(three.scene, three.camera);
@@ -1870,6 +2078,7 @@ function goToZone(n){
      jawaban benar berikutnya bila gagal. */
   if (FB.progress && n > FB.progress.zone) tryZoneAdvanceFrom(FB.progress);
   currentZone = n;
+  applyZoneTheme(n);
   state.gateOpen = zoneComplete(n);
   state.px = SPAWN.x; state.py = SPAWN.y;
   state.nearPortal = -1; state.nearGate = false; state.moving = false;
@@ -2086,6 +2295,7 @@ function resetZone(){
     state = freshState(name, kelas, color);
     state.started = true;
     currentZone = 1;
+    applyZoneTheme(1);
     setupZonePortals();
     rebuildPortals3D();
     document.getElementById("winOverlay").classList.remove("open");
