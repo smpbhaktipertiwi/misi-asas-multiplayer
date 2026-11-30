@@ -43,9 +43,10 @@
       :fullscreen .wrap, :-webkit-full-screen .wrap{ height:100%; }
       :fullscreen .stage, :-webkit-full-screen .stage{ height:100%; }
 
-      /* ---------- HUD — sekarang DI DALAM game (overlay fullscreen) ---------- */
+      /* ---------- HUD — sekarang DI DALAM game (di atas dunia 3D, ikut alur
+         layout supaya tidak pernah menutupi tombol/banner di bawahnya) ---------- */
       .hud{
-        position:absolute; top:0; left:0; right:0; z-index:20;
+        position:relative; z-index:20; flex:none;
         display:flex; flex-wrap:nowrap; gap:6px; align-items:stretch;
         padding:8px 10px;
         background:linear-gradient(180deg, rgba(10,20,10,.88), rgba(10,20,10,.72));
@@ -102,13 +103,13 @@
       .layout > .stage-wrap{ flex:1; min-height:0; display:flex; flex-direction:column; }
 
       .stage{
-        flex:1; min-height:0;
+        flex:1; min-height:0; display:flex; flex-direction:column;
         background:#87ceeb; overflow:hidden; position:relative;
       }
-      #game3d{ display:block; width:100%; height:100%; touch-action:none; cursor:grab; background:linear-gradient(#87ceeb,#cfeeff); }
+      #game3d{ display:block; width:100%; flex:1; min-height:0; touch-action:none; cursor:grab; background:linear-gradient(#87ceeb,#cfeeff); }
       #game3d:active{ cursor:grabbing; }
       #game3d canvas{ display:block; width:100%; height:100%; }
-      .cam-btns{ position:absolute; right:12px; top:74px; display:flex; gap:6px; z-index:5; }
+      .cam-btns{ position:absolute; right:12px; top:12px; display:flex; gap:6px; z-index:5; }
       .cam-btns button{
         font:inherit; font-weight:800; font-size:.78rem; cursor:pointer; min-height:40px;
         background:rgba(16,32,14,.82); color:#eaffea; border:1.5px solid rgba(255,255,255,.35);
@@ -116,7 +117,7 @@
       }
       .cam-btns button:active{ transform:translateY(2px); }
       .stage-banner{
-        position:absolute; left:12px; top:74px; background:rgba(16,32,14,.82); color:#eaffea;
+        position:absolute; left:12px; top:12px; background:rgba(16,32,14,.82); color:#eaffea;
         border-radius:10px; padding:8px 12px; font-size:.8rem; font-weight:700; max-width:52%;
         backdrop-filter: blur(2px); z-index:5;
       }
@@ -134,7 +135,7 @@
 
       /* Tombol menu dalam game: Misi / Peringkat / Peta / Admin */
       .game-menu{
-        position:absolute; right:12px; top:126px; z-index:6;
+        position:absolute; right:12px; top:64px; z-index:6;
         display:flex; flex-direction:column; gap:7px;
       }
       .game-menu button{
@@ -146,16 +147,9 @@
       .game-menu button:active{ transform:translateY(2px); }
       .game-menu button.on{ background:var(--accent); color:var(--accent-ink); border-color:#b97e10; }
       @media (max-width: 700px){
-        .stage-banner{ max-width:54%; font-size:.72rem; top:132px; }
-        .cam-btns{ top:132px; }
-        .game-menu{ top:184px; }
+        .stage-banner{ max-width:54%; font-size:.72rem; }
         .game-menu button{ font-size:.72rem; padding:7px 9px; min-height:38px; }
         .cam-btns button{ font-size:.7rem; padding:7px 8px; }
-      }
-      @media (max-width: 380px){
-        .stage-banner{ top:168px; }
-        .cam-btns{ top:168px; }
-        .game-menu{ top:220px; }
       }
 
       /* Panel dalam game (misi / peringkat / peta) */
@@ -282,6 +276,15 @@
       }
       .sheet h2{ margin:0 0 6px; font-size:1.35rem; font-weight:800; line-height:1.25; }
       .sheet .sub{ color:var(--muted); font-weight:600; font-size:.9rem; line-height:1.5; margin:0 0 14px; }
+      /* Di HP lembar login dibuat lebih ringkas supaya tombol Mulai
+         Petualangan tidak jauh di bawah lipatan layar */
+      @media (max-width: 700px){
+        .overlay{ padding:10px; }
+        .sheet{ padding:16px; border-radius:16px; }
+        .sheet h2{ font-size:1.15rem; }
+        .sheet .sub{ font-size:.85rem; margin-bottom:10px; }
+        .howto div{ font-size:.82rem; }
+      }
       .q-tag{
         display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
         background:var(--chip); border:1.5px solid var(--line); border-radius:99px; padding:4px 10px; margin-bottom:10px;
