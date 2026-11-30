@@ -1,0 +1,2031 @@
+{
+  "questions": {
+    "7": {
+      "701": {
+        "no": 1,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Berpikir komputasional merupakan pendekatan penalaran yang digunakan untuk memahami, menganalisis, dan menyelesaikan suatu permasalahan melalui langkah-langkah yang …",
+        "options": [
+          "acak dan tidak berurutan",
+          "sistematis, terstruktur, dan logis",
+          "cepat tanpa perlu dianalisis terlebih dahulu",
+          "hanya dapat dilakukan oleh komputer"
+        ]
+      },
+      "702": {
+        "no": 2,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Perhatikan langkah-langkah berikut: (1) ambil gelas, (2) tuangkan air ke dalam gelas, (3) minum airnya. Langkah-langkah tersebut merupakan contoh dari …",
+        "options": [
+          "struktur data",
+          "pseudocode",
+          "algoritma",
+          "flowchart"
+        ]
+      },
+      "703": {
+        "no": 3,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Algoritma yang menjalankan langkah-langkah secara berurutan, dari langkah pertama hingga langkah terakhir, tanpa percabangan atau pengulangan disebut algoritma …",
+        "options": [
+          "perulangan",
+          "percabangan",
+          "bersyarat",
+          "sekuensial"
+        ]
+      },
+      "704": {
+        "no": 4,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Pada pemrograman, perulangan (loop) biasanya dilakukan dengan menggunakan struktur seperti …",
+        "options": [
+          "if dan else",
+          "for, while, atau repeat",
+          "input dan output",
+          "mulai dan selesai"
+        ]
+      },
+      "705": {
+        "no": 5,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Jika suatu kondisi bernilai benar (true), maka instruksi tertentu akan dijalankan. Sebaliknya, jika kondisi bernilai salah (false), maka instruksi lain yang dijalankan. Jenis algoritma tersebut adalah …",
+        "options": [
+          "sekuensial",
+          "perulangan",
+          "percabangan atau bersyarat",
+          "pengurutan"
+        ]
+      },
+      "706": {
+        "no": 6,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Perhatikan pseudocode berikut: <code>SET nilai = 80; IF nilai &gt;= 75 THEN SEND 'Lulus' TO DISPLAY; ELSE SEND 'Tidak Lulus' TO DISPLAY; END IF</code>. Jika pseudocode tersebut dijalankan, output yang ditampilkan adalah …",
+        "options": [
+          "'Tidak Lulus'",
+          "'Lulus'",
+          "80",
+          "75"
+        ]
+      },
+      "707": {
+        "no": 7,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Pada flowchart, simbol belah ketupat digunakan untuk menunjukkan …",
+        "options": [
+          "proses atau tindakan",
+          "keputusan",
+          "input/output",
+          "mulai dan selesai"
+        ]
+      },
+      "708": {
+        "no": 8,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Rani membuat animasi kucing berjalan di Scratch. Objek yang dapat ia gerakkan, atur, dan kendalikan untuk membuat proyek animasi tersebut disebut …",
+        "options": [
+          "backdrop",
+          "stage",
+          "sprite",
+          "blok"
+        ]
+      },
+      "709": {
+        "no": 9,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Manfaat penggunaan blok Control dalam proyek Scratch antara lain …",
+        "options": [
+          "mengatur warna latar belakang",
+          "menentukan berapa kali perintah dijalankan",
+          "mengubah skrip semua sprite secara otomatis",
+          "memberikan konteks tempat interaksi"
+        ]
+      },
+      "710": {
+        "no": 10,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Struktur surat resmi elektronik tetap mengikuti aturan penulisan surat resmi. Adapun bahasa yang digunakan dalam surat pribadi elektronik bersifat …",
+        "options": [
+          "formal dan baku",
+          "resmi dan kaku",
+          "santai atau nonformal",
+          "sangat teknis"
+        ]
+      },
+      "711": {
+        "no": 11,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Fungsi pada Microsoft Excel yang digunakan untuk menjumlahkan sekumpulan angka yang terdapat pada satu atau beberapa sel adalah …",
+        "options": [
+          "COUNT",
+          "SUM",
+          "AVERAGE",
+          "MAX"
+        ]
+      },
+      "712": {
+        "no": 12,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Fungsi pada Microsoft Excel yang digunakan untuk menghitung banyaknya data pada suatu rentang sel adalah …",
+        "options": [
+          "COUNT",
+          "SUMIF",
+          "MEDIAN",
+          "MIN"
+        ]
+      },
+      "713": {
+        "no": 13,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Fungsi SUMIF pada Microsoft Excel digunakan untuk …",
+        "options": [
+          "menjumlahkan semua angka tanpa syarat",
+          "menjumlahkan data berdasarkan kriteria atau kondisi tertentu",
+          "menghitung nilai rata-rata dari sekumpulan data",
+          "mencari nilai terbesar kedua dari semua data"
+        ]
+      },
+      "714": {
+        "no": 14,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Jika sebuah kondisi bernilai TRUE, setelah diterapkan fungsi NOT, nilainya menjadi …",
+        "options": [
+          "TRUE",
+          "tetap tidak berubah",
+          "FALSE",
+          "kosong"
+        ]
+      },
+      "715": {
+        "no": 15,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Data nilai ulangan: 85, 70, 95, 60. Jika data tersebut diurutkan secara ascending, urutan yang benar adalah …",
+        "options": [
+          "95, 85, 70, 60",
+          "60, 70, 85, 95",
+          "70, 60, 95, 85",
+          "85, 95, 60, 70"
+        ]
+      },
+      "716": {
+        "no": 16,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Jika ingin menampilkan nilai uang dengan simbol mata uang, format Number yang dipilih pada fitur Format Cells adalah …",
+        "options": [
+          "General",
+          "Text",
+          "Currency",
+          "Date"
+        ]
+      },
+      "717": {
+        "no": 17,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Fitur pada Microsoft Excel yang digunakan untuk menghapus data yang muncul lebih dari satu kali, sehingga hanya tersisa data yang unik, adalah …",
+        "options": [
+          "Sort",
+          "Remove Duplicates",
+          "Conditional Formatting",
+          "Format Cells"
+        ]
+      },
+      "718": {
+        "no": 18,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Andi ingin mencari nilai tertinggi dari data pada sel C2 sampai C11. Ia menuliskan rumus <code>=MAX(C2+C11)</code> tetapi hasilnya salah. Kesalahan pada rumus tersebut adalah …",
+        "options": [
+          "tanda + seharusnya diganti dengan : (titik dua) untuk menyatakan rentang sel",
+          "fungsi MAX seharusnya diganti dengan SUM",
+          "rumus harus diawali dengan huruf, bukan tanda =",
+          "sel C2 dan C11 harus ditulis tanpa tanda kurung"
+        ]
+      },
+      "719": {
+        "no": 19,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Sekumpulan fakta, angka, teks, gambar, suara, atau bentuk digital lainnya yang belum memiliki makna secara langsung dan biasanya masih bersifat mentah disebut …",
+        "options": [
+          "informasi",
+          "konten",
+          "data",
+          "pengetahuan"
+        ]
+      },
+      "720": {
+        "no": 20,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Fitur pada peramban (browser) yang digunakan untuk menandai suatu halaman web agar dapat dibuka kembali dengan cepat tanpa perlu mencarinya ulang disebut …",
+        "options": [
+          "bookmark",
+          "cloud storage",
+          "cache",
+          "domain"
+        ]
+      },
+      "721": {
+        "no": 21,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Penyimpanan cloud, seperti Google Drive, OneDrive, atau Dropbox, memungkinkan pengguna menyimpan file secara …",
+        "options": [
+          "offline pada flash disk",
+          "online, sehingga dapat diakses dari berbagai perangkat selama menggunakan akun yang sama",
+          "hanya pada satu komputer saja",
+          "tanpa menggunakan akun"
+        ]
+      },
+      "722": {
+        "no": 22,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Tingkat kesesuaian antara informasi yang ditampilkan mesin pencari dengan apa yang sebenarnya ingin dicari oleh pengguna disebut …",
+        "options": [
+          "kredibilitas sumber",
+          "relevansi hasil pencarian",
+          "objektivitas informasi",
+          "referensi tepercaya"
+        ]
+      },
+      "723": {
+        "no": 23,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Berikut ini yang BUKAN merupakan faktor yang memengaruhi relevansi hasil pencarian di internet adalah …",
+        "options": [
+          "ketepatan kata kunci",
+          "kualitas dan kredibilitas sumber",
+          "tanggal publikasi atau pembaruan konten",
+          "banyaknya iklan yang muncul pada halaman web"
+        ]
+      },
+      "724": {
+        "no": 24,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Di grup WhatsApp beredar pesan: 'Bantuan Rp500 ribu untuk semua siswa, klik tautan ini dan isi data pribadi Anda!' Pesan tersebut sengaja dibuat menyerupai pengumuman resmi agar penerimanya tertipu. Berdasarkan ciri-cirinya, pesan tersebut paling tepat dikategorikan sebagai …",
+        "options": [
+          "fakta",
+          "misinformasi",
+          "opini",
+          "disinformasi"
+        ]
+      },
+      "725": {
+        "no": 25,
+        "type": "pg",
+        "zone": 4,
+        "points": 1,
+        "text": "Berikut ini yang merupakan ciri sumber informasi yang kredibel adalah …",
+        "options": [
+          "menggunakan bahasa yang emosional dan sensasional",
+          "tidak mencantumkan nama penulisnya",
+          "mencantumkan penulis yang jelas, memiliki keahlian, atau lembaga resmi",
+          "tidak memiliki tanggal publikasi yang jelas"
+        ]
+      },
+      "726": {
+        "no": 26,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Cara menuliskan algoritma menggunakan kombinasi antara bahasa sehari-hari dan gaya penulisan kode pemrograman disebut …",
+        "options": [
+          "Pseudocode",
+          "Flowchart",
+          "SUMIF",
+          "Sprite"
+        ]
+      },
+      "727": {
+        "no": 27,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Representasi visual algoritma yang menggunakan simbol-simbol, seperti kotak (proses), panah (alur), dan belah ketupat (keputusan) disebut …",
+        "options": [
+          "Pseudocode",
+          "Flowchart",
+          "Descending",
+          "Bookmark"
+        ]
+      },
+      "728": {
+        "no": 28,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Data nilai 90, 75, 85 diurutkan dari nilai terbesar ke nilai terkecil menjadi 90, 85, 75. Cara pengurutan seperti itu disebut …",
+        "options": [
+          "Ascending",
+          "SUMIF",
+          "Descending",
+          "Sorting"
+        ]
+      },
+      "729": {
+        "no": 29,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Fungsi pada Microsoft Excel yang digunakan untuk menghitung nilai rata-rata dari sekumpulan data adalah …",
+        "options": [
+          "SUM",
+          "AVERAGE",
+          "COUNT",
+          "MAX"
+        ]
+      },
+      "730": {
+        "no": 30,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Informasi palsu yang sengaja dibuat untuk menipu, memengaruhi pendapat, atau merugikan pihak tertentu disebut …",
+        "options": [
+          "Misinformasi",
+          "Opini",
+          "Hoaks",
+          "Disinformasi"
+        ]
+      },
+      "731": {
+        "no": 31,
+        "type": "bs",
+        "zone": 4,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Algoritma perulangan melakukan suatu langkah secara berulang hingga kondisi tertentu terpenuhi.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "732": {
+        "no": 32,
+        "type": "bs",
+        "zone": 4,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Fungsi COUNT pada Microsoft Excel digunakan untuk menjumlahkan sekumpulan angka.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "733": {
+        "no": 33,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Data 90, 75, 85 diurutkan secara descending menjadi 75, 85, 90.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "734": {
+        "no": 34,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Untuk membuka kembali halaman web favoritnya dengan cepat tanpa mencarinya ulang, Dina sebaiknya menggunakan fitur bookmark pada perambannya.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "735": {
+        "no": 35,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Sumber informasi yang kredibel menggunakan bahasa yang objektif, netral, dan tidak berlebihan.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "736": {
+        "no": 36,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Manakah pernyataan yang BENAR tentang tiga jenis algoritma berikut?",
+        "options": [
+          "Algoritma sekuensial menjalankan langkah secara berulang hingga kondisi tertentu terpenuhi.",
+          "Algoritma perulangan menjalankan langkah yang berbeda berdasarkan suatu kondisi.",
+          "Algoritma percabangan menjalankan langkah secara berurutan dari langkah pertama hingga terakhir tanpa percabangan atau pengulangan.",
+          "Algoritma sekuensial menjalankan langkah secara berurutan tanpa percabangan atau pengulangan; algoritma perulangan mengulang langkah hingga kondisi terpenuhi; algoritma percabangan menjalankan langkah yang berbeda berdasarkan kondisi."
+        ]
+      },
+      "737": {
+        "no": 37,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Ketentuannya: nilai 75 atau lebih dinyatakan lulus. Pseudocode berikut salah karena siswa bernilai tepat 75 dinyatakan 'Tidak Lulus': <code>SET nilai = 75; IF nilai &gt; 75 THEN SEND 'Lulus' TO DISPLAY; ELSE SEND 'Tidak Lulus' TO DISPLAY; END IF</code>. Manakah pseudocode yang BENAR?",
+        "options": [
+          "SET nilai = 75; IF nilai > 75 THEN SEND 'Lulus' TO DISPLAY; ELSE SEND 'Tidak Lulus' TO DISPLAY; END IF",
+          "SET nilai = 75; IF nilai >= 75 THEN SEND 'Lulus' TO DISPLAY; ELSE SEND 'Tidak Lulus' TO DISPLAY; END IF",
+          "SET nilai = 75; IF nilai < 75 THEN SEND 'Lulus' TO DISPLAY; ELSE SEND 'Tidak Lulus' TO DISPLAY; END IF",
+          "SET nilai = 75; IF nilai = 75 THEN SEND 'Tidak Lulus' TO DISPLAY; ELSE SEND 'Lulus' TO DISPLAY; END IF"
+        ]
+      },
+      "738": {
+        "no": 38,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Data nilai ulangan: 85, 70, 95, 60. Rumus <code>=MIN(C2:C11)</code> untuk data tersebut menghasilkan …",
+        "options": [
+          "95",
+          "85",
+          "70",
+          "60"
+        ]
+      },
+      "739": {
+        "no": 39,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Pernyataan: 'Minum air rebusan daun X dapat menyembuhkan semua penyakit dalam semalam, sebarkan sebelum dihapus!' Pernyataan tersebut termasuk …",
+        "options": [
+          "Fakta",
+          "Opini",
+          "Hoaks",
+          "Informasi dari lembaga resmi"
+        ]
+      },
+      "740": {
+        "no": 40,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Berikut ini cara menyimpan konten digital agar mudah dicari kembali, KECUALI …",
+        "options": [
+          "Menandai halaman web dengan bookmark pada peramban",
+          "Menyimpan file di penyimpanan cloud seperti Google Drive",
+          "Menyimpan teks, gambar, dan tautan di aplikasi catatan berdasarkan kategori",
+          "Menghapus halaman setelah dibaca agar tidak tersimpan"
+        ]
+      }
+    },
+    "8": {
+      "801": {
+        "no": 1,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Fungsi pencarian data di Excel yang mencari nilai pada <b>kolom terkiri</b> dari suatu range dan mengembalikan nilai pada baris yang sama dari posisi kolom yang ditentukan adalah …",
+        "options": [
+          "HLOOKUP",
+          "VLOOKUP",
+          "INDEX",
+          "MATCH"
+        ]
+      },
+      "802": {
+        "no": 2,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Data nilai siswa disusun secara horizontal: baris pertama berisi nama siswa, baris kedua berisi nilai mereka. Untuk mencari nilai Andi dari tabel tersebut, fungsi yang tepat digunakan adalah …",
+        "options": [
+          "VLOOKUP",
+          "HLOOKUP",
+          "INDEX",
+          "MATCH"
+        ]
+      },
+      "803": {
+        "no": 3,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Rudi menulis rumus <code>=HLOOKUP(table_array, lookup_value, row_index_num, [range_lookup])</code> untuk mencari data, tetapi Excel menampilkan pesan kesalahan. Kesalahan pada rumus tersebut adalah …",
+        "options": [
+          "lookup_value dan table_array tertukar posisinya",
+          "row_index_num seharusnya diganti column_index_num",
+          "rumus HLOOKUP tidak memerlukan tanda =",
+          "range_lookup harus selalu diisi TRUE"
+        ]
+      },
+      "804": {
+        "no": 4,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Pada fungsi VLOOKUP, komponen yang menyatakan nomor kolom yang ingin diambil nilainya disebut …",
+        "options": [
+          "lookup_value",
+          "table_array",
+          "column_index_num",
+          "row_index_num"
+        ]
+      },
+      "805": {
+        "no": 5,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Fungsi yang menghasilkan nilai dari sebuah elemen pada tabel atau array berdasarkan nomor indeks baris dan kolom adalah …",
+        "options": [
+          "VLOOKUP",
+          "HLOOKUP",
+          "INDEX",
+          "COUNTIFS"
+        ]
+      },
+      "806": {
+        "no": 6,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Fungsi MATCH digunakan untuk …",
+        "options": [
+          "menjumlahkan nilai yang memenuhi kriteria",
+          "mencari nilai tertentu pada range dataset dan mengembalikan posisi relatif nilai tersebut dalam bentuk angka",
+          "menampilkan grafik lingkaran",
+          "mengelompokkan data berdasarkan kategori"
+        ]
+      },
+      "807": {
+        "no": 7,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Grafik yang menampilkan perbandingan ukuran persentase item dalam satu seri data terhadap jumlah item ke dalam bentuk lingkaran adalah …",
+        "options": [
+          "bar chart",
+          "line chart",
+          "pie chart",
+          "scatter plot"
+        ]
+      },
+      "808": {
+        "no": 8,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Grafik lingkaran (pie chart) sebaiknya digunakan ketika data …",
+        "options": [
+          "memiliki lebih dari tujuh kategori",
+          "hanya memiliki satu seri data dan tidak lebih dari tujuh kategori",
+          "memiliki nilai negatif",
+          "memiliki banyak nilai nol"
+        ]
+      },
+      "809": {
+        "no": 9,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Bu Guru ingin menjumlahkan total penjualan buku di cabang Rajeg pada bulan November saja, dari data penjualan yang memuat nama barang, nama cabang, dan bulan penjualan. Fungsi yang paling tepat untuk keperluan tersebut adalah …",
+        "options": [
+          "SUMIF, karena hanya ada satu kriteria yang harus dipenuhi",
+          "SUMIFS, karena ada beberapa kriteria yang harus dipenuhi sekaligus",
+          "COUNTIFS, karena yang dicari adalah jumlah barang",
+          "SUM, karena semua data harus dijumlahkan"
+        ]
+      },
+      "810": {
+        "no": 10,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "PivotTable satu dimensi meringkas data berdasarkan …",
+        "options": [
+          "dua variabel sekaligus",
+          "satu kolom atau satu variabel utama",
+          "tiga variabel",
+          "grafik lingkaran"
+        ]
+      },
+      "811": {
+        "no": 11,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Fungsi <code>g(x) = 4x − 6</code>. Jika <code>x = 5</code>, maka nilai keluaran dari fungsi tersebut adalah …",
+        "options": [
+          "10",
+          "14",
+          "20",
+          "26"
+        ]
+      },
+      "812": {
+        "no": 12,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Fungsi atau pemetaan merupakan relasi khusus yang menghubungkan setiap anggota himpunan P dengan …",
+        "options": [
+          "tepat satu anggota himpunan Q",
+          "dua anggota himpunan Q",
+          "semua anggota himpunan Q",
+          "anggota himpunan P lainnya"
+        ]
+      },
+      "813": {
+        "no": 13,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Diketahui fungsi f : A → B dengan A = {2, 5, 7} dan B = {m, n}, serta f = {(2, m), (5, n), (7, n)}. Fungsi tersebut disebut surjektif karena …",
+        "options": [
+          "setiap elemen pada himpunan B memiliki pasangan dari A",
+          "setiap elemen yang berbeda di A dipetakan ke elemen yang berbeda di B",
+          "setiap elemen A dipasangkan tepat dengan satu elemen B dan semua elemen B memiliki pasangan",
+          "nilai fungsinya selalu tetap untuk setiap x"
+        ]
+      },
+      "814": {
+        "no": 14,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Diketahui fungsi f : A → B dengan A = {3, 8, 9}, B = {x, y, z}, dan f = {(3, z), (8, x), (9, y)}. Fungsi tersebut disebut bijektif karena …",
+        "options": [
+          "setiap elemen B memiliki pasangan dari A saja",
+          "setiap elemen A dipetakan ke elemen yang berbeda di B saja",
+          "fungsi tersebut sekaligus surjektif dan injektif",
+          "fungsi tersebut memetakan setiap elemen A ke satu elemen B yang sama"
+        ]
+      },
+      "815": {
+        "no": 15,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Grafik suatu fungsi berupa garis horizontal yang sejajar dengan sumbu x. Fungsi tersebut adalah fungsi …",
+        "options": [
+          "linear",
+          "konstan",
+          "polinomial",
+          "rasional"
+        ]
+      },
+      "816": {
+        "no": 16,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Diketahui fungsi <code>f(x) = 3x + 2</code>. Nilai <code>f(4)</code> adalah …",
+        "options": [
+          "12",
+          "14",
+          "18",
+          "20"
+        ]
+      },
+      "817": {
+        "no": 17,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Fungsi yang berbentuk perbandingan dua fungsi polinomial, <code>f(x) = p(x)/q(x)</code> dengan syarat <code>q(x) ≠ 0</code>, adalah fungsi …",
+        "options": [
+          "linear",
+          "polinomial",
+          "rasional",
+          "eksponen"
+        ]
+      },
+      "818": {
+        "no": 18,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Jenis fungsi yang merupakan invers dari fungsi eksponen adalah fungsi …",
+        "options": [
+          "surjektif",
+          "logaritma",
+          "konstan",
+          "rasional"
+        ]
+      },
+      "819": {
+        "no": 19,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Perhatikan himpunan P = {2, 4, 6, 8}. Manakah di antara berikut ini yang merupakan elemen dari himpunan P?",
+        "options": [
+          "3",
+          "5",
+          "6",
+          "10"
+        ]
+      },
+      "820": {
+        "no": 20,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Diketahui A = {1, 2, 3, 4, 5} dan B = {2, 4, 6, 7}. Gabungan (union) dari kedua himpunan tersebut adalah …",
+        "options": [
+          "{2, 4}",
+          "{1, 2, 3, 4, 5, 6, 7}",
+          "{1, 3, 5}",
+          "{6, 7}"
+        ]
+      },
+      "821": {
+        "no": 21,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Hukum operasi himpunan yang menyatakan <code>A ∩ (B ∩ C) = (A ∩ B) ∩ C</code> adalah hukum …",
+        "options": [
+          "komutatif",
+          "distributif",
+          "asosiatif",
+          "generatif"
+        ]
+      },
+      "822": {
+        "no": 22,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Sistem bilangan yang menggunakan 10 digit simbol 0 sampai 9 dan dipakai dalam kehidupan sehari-hari adalah sistem bilangan …",
+        "options": [
+          "biner",
+          "oktal",
+          "desimal",
+          "heksadesimal"
+        ]
+      },
+      "823": {
+        "no": 23,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Hasil konversi bilangan biner <code>10010<sub>2</sub></code> ke bilangan desimal adalah …",
+        "options": [
+          "16",
+          "18",
+          "20",
+          "22"
+        ]
+      },
+      "824": {
+        "no": 24,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Hasil konversi bilangan desimal <code>70</code> ke bilangan oktal adalah …",
+        "options": [
+          "106<sub>8</sub>",
+          "160<sub>8</sub>",
+          "70<sub>8</sub>",
+          "86<sub>8</sub>"
+        ]
+      },
+      "825": {
+        "no": 25,
+        "type": "pg",
+        "zone": 4,
+        "points": 1,
+        "text": "Pada aplikasi pengolah kata, Budi menekan <code>Ctrl+Z</code> untuk membatalkan pengetikan terakhirnya. Fitur undo tersebut bekerja dengan prinsip struktur data …",
+        "options": [
+          "Queue",
+          "Stack",
+          "Array",
+          "Tree"
+        ]
+      },
+      "826": {
+        "no": 26,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Metode pengurutan data yang mengelompokkan elemen berdasarkan digit-digit penyusunnya, mulai dari digit yang paling kecil, disebut …",
+        "options": [
+          "VLOOKUP",
+          "Radix",
+          "Stack",
+          "PivotTable"
+        ]
+      },
+      "827": {
+        "no": 27,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Alat analisis data untuk mengelompokkan dan meringkas data secara cepat berdasarkan satu atau dua variabel adalah …",
+        "options": [
+          "PivotTable",
+          "Fungsi Injektif",
+          "Strategi Greedy",
+          "Radix"
+        ]
+      },
+      "828": {
+        "no": 28,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Strategi pemilihan yang selalu mengambil nilai terbesar terlebih dahulu agar kapasitas cepat terisi dan sisa ruang menjadi minimal disebut …",
+        "options": [
+          "Brute Force",
+          "Divide and Conquer",
+          "Strategi Greedy",
+          "Sorting"
+        ]
+      },
+      "829": {
+        "no": 29,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Struktur data dengan sifat Last In, First Out (LIFO) adalah …",
+        "options": [
+          "Queue",
+          "Array",
+          "Stack",
+          "Tree"
+        ]
+      },
+      "830": {
+        "no": 30,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Fungsi yang memetakan setiap anggota domain yang berbeda ke anggota kodomain yang berbeda disebut fungsi …",
+        "options": [
+          "Surjektif",
+          "Bijektif",
+          "Konstan",
+          "Injektif"
+        ]
+      },
+      "831": {
+        "no": 31,
+        "type": "bs",
+        "zone": 4,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Data nilai disusun dalam tabel vertikal (nama siswa pada kolom pertama). Untuk mencari nilai Andi, fungsi yang tepat adalah HLOOKUP.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "832": {
+        "no": 32,
+        "type": "bs",
+        "zone": 4,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Fungsi INDEX hanya dapat melakukan pencarian secara vertikal dan tidak dapat melakukan pencarian secara horizontal.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "833": {
+        "no": 33,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Grafik lingkaran sebaiknya digunakan ketika data memiliki lebih dari tujuh kategori.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "834": {
+        "no": 34,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Sistem bilangan biner hanya menggunakan dua digit, yaitu 0 dan 1.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "835": {
+        "no": 35,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Blockly Games mengharuskan pengguna mendaftar terlebih dahulu sebelum dapat digunakan.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "836": {
+        "no": 36,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Tabel disusun secara vertikal: kolom pertama berisi Nama Barang, kolom kedua berisi Harga. Seorang siswa ingin mencari harga 'Buku' dari tabel tersebut. Fungsi pencarian yang paling tepat digunakan adalah …",
+        "options": [
+          "HLOOKUP",
+          "VLOOKUP",
+          "SUMIF",
+          "COUNTIF"
+        ]
+      },
+      "837": {
+        "no": 37,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Manakah pernyataan yang BENAR tentang jenis-jenis fungsi?",
+        "options": [
+          "Fungsi surjektif memetakan setiap elemen berbeda di A ke elemen berbeda pula di B.",
+          "Fungsi injektif memastikan semua elemen B memiliki pasangan dari A.",
+          "Fungsi bijektif adalah fungsi yang sekaligus surjektif dan injektif.",
+          "Fungsi konstan adalah fungsi yang sekaligus surjektif dan injektif."
+        ]
+      },
+      "838": {
+        "no": 38,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Konversikan bilangan desimal <code>45</code> ke dalam bilangan biner! (Langkahnya: bagi 45 dengan 2 berulang kali, lalu baca sisa pembagiannya dari bawah.)",
+        "options": [
+          "101101<sub>2</sub>",
+          "110110<sub>2</sub>",
+          "101010<sub>2</sub>",
+          "111001<sub>2</sub>"
+        ]
+      },
+      "839": {
+        "no": 39,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Stack adalah struktur data dengan sifat Last In, First Out (LIFO). Manakah yang merupakan kelebihan menggunakan stack?",
+        "options": [
+          "Menghitung ekspresi kompleks tanpa kehilangan urutan operasi",
+          "Selalu mengambil data dari tengah tumpukan",
+          "Mengeluarkan data yang paling bawah terlebih dahulu",
+          "Menyimpan data tanpa memperhatikan urutan"
+        ]
+      },
+      "840": {
+        "no": 40,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Toko B mencatat penjualan 180 barang pada tahun 2021 dan penjualannya naik tetap 12 barang setiap tahun. Pada tahun ke berapa penjualan Toko B <b>pertama kali</b> mencapai 250 barang?",
+        "options": [
+          "2025",
+          "2026",
+          "2027",
+          "2028"
+        ]
+      }
+    },
+    "9": {
+      "901": {
+        "no": 1,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Sistem yang menentukan penataan dan penyimpanan data di komputer sehingga data tersebut dapat diakses dan dimodifikasi secara efisien disebut …",
+        "options": [
+          "program",
+          "struktur data",
+          "database",
+          "algoritma"
+        ]
+      },
+      "902": {
+        "no": 2,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Pak Guru menyimpan nilai 30 siswa dalam satu kumpulan data yang sama dan ingin mengambil nilai siswa ke-5 dengan cepat berdasarkan posisinya. Struktur data yang paling tepat untuk keperluan tersebut adalah …",
+        "options": [
+          "linked list",
+          "array",
+          "stack",
+          "queue"
+        ]
+      },
+      "903": {
+        "no": 3,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Salah satu kekurangan utama array adalah …",
+        "options": [
+          "akses elemennya lambat",
+          "ukurannya tetap, sehingga sulit menambah atau mengurangi elemen setelah dibuat",
+          "tidak dapat menyimpan data berupa angka",
+          "hanya dapat digunakan pada satu bahasa pemrograman"
+        ]
+      },
+      "904": {
+        "no": 4,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Sebuah daftar lagu pada aplikasi pemutar musik dapat menambah atau menghapus lagu di tengah daftar tanpa harus menggeser semua lagu lainnya. Struktur data yang paling tepat untuk daftar tersebut adalah …",
+        "options": [
+          "array",
+          "tree",
+          "linked list",
+          "hash table"
+        ]
+      },
+      "905": {
+        "no": 5,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Struktur data yang bekerja dengan prinsip Last In, First Out (LIFO), yaitu elemen yang terakhir masuk adalah yang pertama keluar, adalah …",
+        "options": [
+          "queue",
+          "stack",
+          "graph",
+          "array"
+        ]
+      },
+      "906": {
+        "no": 6,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Struktur data yang bekerja dengan aturan first-in, first-out dan cocok digunakan untuk sistem antrean adalah …",
+        "options": [
+          "stack",
+          "queue",
+          "tree",
+          "binary search tree"
+        ]
+      },
+      "907": {
+        "no": 7,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Dalam struktur data tree, simpul yang tidak memiliki anak dan derajatnya bernilai 0 disebut …",
+        "options": [
+          "root",
+          "subtree",
+          "leaf node",
+          "degree of tree"
+        ]
+      },
+      "908": {
+        "no": 8,
+        "type": "pg",
+        "zone": 1,
+        "points": 1,
+        "text": "Struktur organisasi sekolah: Kepala Sekolah membawahi tiga wakil kepala, dan masing-masing wakil kepala membawahi beberapa guru. Jika struktur tersebut digambarkan sebagai tree, simpul yang berperan sebagai root adalah …",
+        "options": [
+          "guru",
+          "tree",
+          "Kepala Sekolah",
+          "wakil kepala"
+        ]
+      },
+      "909": {
+        "no": 9,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Sebuah aplikasi kamus digital menyimpan kata-kata dalam struktur tree agar pencarian kata dapat dilakukan dengan cepat menggunakan perbandingan nilai. Jenis tree yang paling tepat untuk aplikasi tersebut adalah …",
+        "options": [
+          "general tree",
+          "binary search tree",
+          "balanced tree",
+          "weighted tree"
+        ]
+      },
+      "910": {
+        "no": 10,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Dalam struktur data graph, hubungan antara dua simpul disebut …",
+        "options": [
+          "vertex",
+          "node",
+          "edge atau sisi",
+          "root"
+        ]
+      },
+      "911": {
+        "no": 11,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Graph yang setiap sisinya memiliki bobot atau nilai tertentu, misalnya jarak atau waktu tempuh antar dua lokasi pada peta jalan, disebut …",
+        "options": [
+          "undirected graph",
+          "unweighted graph",
+          "weighted graph",
+          "directed graph"
+        ]
+      },
+      "912": {
+        "no": 12,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Pada aplikasi navigasi seperti Google Maps, komponen vertex pada graph mewakili …",
+        "options": [
+          "jarak dalam kilometer",
+          "persimpangan atau lokasi tempat",
+          "nama jalan",
+          "batas kecepatan jalan"
+        ]
+      },
+      "913": {
+        "no": 13,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Jaringan berikut: Akun A mengikuti Akun B dan Akun C; Akun B mengikuti Akun C; Akun C tidak mengikuti siapa pun. Jika digambarkan sebagai graph, pernyataan yang benar adalah …",
+        "options": [
+          "graph tersebut adalah undirected graph karena semua akun saling terhubung",
+          "graph tersebut adalah directed graph karena hubungan mengikuti hanya berlaku satu arah",
+          "graph tersebut adalah weighted graph karena setiap hubungan memiliki bobot",
+          "graph tersebut adalah tree karena Akun A berada di posisi paling atas"
+        ]
+      },
+      "914": {
+        "no": 14,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Sebuah aplikasi ojek online mencari rute tercepat dari titik jemput ke titik antar berdasarkan jarak jalan. Algoritma yang digunakan aplikasi tersebut adalah …",
+        "options": [
+          "Dijkstra dan A*",
+          "bubble sort",
+          "binary search",
+          "quick sort"
+        ]
+      },
+      "915": {
+        "no": 15,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Perhatikan ciri-ciri platform berikut: (1) blok visual disusun seperti puzzle, (2) sangat fokus pada pembuatan game, animasi, dan cerita interaktif, (3) karakter utama berupa kucing bernama 'Scratch Cat', dan (4) memiliki panggung (Stage). Platform yang dimaksud adalah …",
+        "options": [
+          "Blockly",
+          "Scratch",
+          "Python",
+          "Java"
+        ]
+      },
+      "916": {
+        "no": 16,
+        "type": "pg",
+        "zone": 2,
+        "points": 1,
+        "text": "Salah satu keunggulan Blockly dibandingkan dengan Scratch adalah …",
+        "options": [
+          "lebih fokus pada pembuatan game",
+          "memiliki karakter utama bernama 'Scratch Cat'",
+          "blok kodenya dapat dilihat dalam bentuk teks bahasa pemrograman nyata, seperti Python atau JavaScript",
+          "memiliki Sound editor dan Costume editor"
+        ]
+      },
+      "917": {
+        "no": 17,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Sistem bilangan yang kita gunakan dalam kehidupan sehari-hari, dengan 10 karakter berupa angka 0 sampai 9, disebut sistem bilangan …",
+        "options": [
+          "biner",
+          "oktal",
+          "desimal",
+          "heksadesimal"
+        ]
+      },
+      "918": {
+        "no": 18,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Manakah di antara berikut ini yang merupakan penulisan bilangan heksadesimal yang benar?",
+        "options": [
+          "G2",
+          "1A3",
+          "9Z",
+          "7Q"
+        ]
+      },
+      "919": {
+        "no": 19,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Nilai bilangan heksadesimal <code>A4</code> jika dikonversi ke sistem bilangan desimal adalah …",
+        "options": [
+          "160",
+          "164",
+          "170",
+          "174"
+        ]
+      },
+      "920": {
+        "no": 20,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Data biner <code>1011</code> akan dikirim dengan parity ganjil (odd parity). Bit parity yang harus ditambahkan adalah …",
+        "options": [
+          "0, karena jumlah bit 1 sudah ganjil",
+          "1, karena jumlah bit 1 masih genap",
+          "0, karena jumlah bit 1 masih genap",
+          "1, karena jumlah bit 1 sudah ganjil"
+        ]
+      },
+      "921": {
+        "no": 21,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Jenis parity bit yang membuat jumlah total bit bernilai satu (1) menjadi jumlah yang ganjil disebut …",
+        "options": [
+          "parity genap",
+          "parity ganjil",
+          "parity netral",
+          "parity biner"
+        ]
+      },
+      "922": {
+        "no": 22,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Library memungkinkan pengguna memakai kembali kode yang telah ada, sehingga tidak perlu menulis ulang kode yang sama berulang kali. Manfaat library tersebut disebut …",
+        "options": [
+          "abstraction",
+          "efficiency",
+          "reusability",
+          "standardisasi"
+        ]
+      },
+      "923": {
+        "no": 23,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Library menyembunyikan kompleksitas logika kode program, sehingga pengguna dapat fokus pada alur program tanpa harus memahami detail implementasi di balik layar. Manfaat library tersebut disebut …",
+        "options": [
+          "reusability",
+          "abstraction",
+          "efficiency",
+          "pembersihan data"
+        ]
+      },
+      "924": {
+        "no": 24,
+        "type": "pg",
+        "zone": 3,
+        "points": 1,
+        "text": "Pada pseudocode, perintah yang digunakan untuk menampilkan teks ke layar adalah …",
+        "options": [
+          "RECEIVE",
+          "SET",
+          "SEND",
+          "IF"
+        ]
+      },
+      "925": {
+        "no": 25,
+        "type": "pg",
+        "zone": 4,
+        "points": 1,
+        "text": "Perhatikan potongan pseudocode berikut: <code>IF nilaiUjian &gt;= 80 THEN SEND 'Lulus' TO DISPLAY</code>. Perintah IF tersebut digunakan untuk …",
+        "options": [
+          "menjumlahkan dua bilangan",
+          "menampilkan teks ke layar",
+          "membuat keputusan berdasarkan suatu kondisi",
+          "mengulang perintah beberapa kali"
+        ]
+      },
+      "926": {
+        "no": 26,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Struktur data yang menggambarkan hubungan hierarki, seperti silsilah keluarga atau struktur organisasi perusahaan, adalah …",
+        "options": [
+          "Tree",
+          "Graph",
+          "Stack",
+          "Queue"
+        ]
+      },
+      "927": {
+        "no": 27,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Sistem bilangan berbasis 16 yang menggunakan digit 0–9 dan huruf A–F disebut sistem bilangan …",
+        "options": [
+          "Biner",
+          "Oktal",
+          "Desimal",
+          "Heksadesimal"
+        ]
+      },
+      "928": {
+        "no": 28,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Nilai data yang jauh berbeda dari nilai lainnya sehingga dapat memiringkan hasil analisis disebut …",
+        "options": [
+          "Data hilang",
+          "Outlier",
+          "Duplikat",
+          "Format tidak konsisten"
+        ]
+      },
+      "929": {
+        "no": 29,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Bit tambahan yang ditambahkan ke sebuah string bit untuk mendeteksi kesalahan transmisi data biner disebut …",
+        "options": [
+          "Parity Bit",
+          "Checksum",
+          "Edge",
+          "Vertex"
+        ]
+      },
+      "930": {
+        "no": 30,
+        "type": "menjodohkan",
+        "zone": 4,
+        "points": 3,
+        "text": "Diagram yang digunakan untuk menunjukkan perbandingan antar kategori dalam suatu keseluruhan, dengan setiap irisan yang proporsional terhadap total, adalah …",
+        "options": [
+          "Diagram Batang",
+          "Diagram Lingkaran",
+          "Diagram Pencar",
+          "Histogram"
+        ]
+      },
+      "931": {
+        "no": 31,
+        "type": "bs",
+        "zone": 4,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Sebuah array yang sudah dibuat dapat dengan mudah ditambah ukurannya kapan saja tanpa batas.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "932": {
+        "no": 32,
+        "type": "bs",
+        "zone": 4,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Struktur data graph hanya dapat digunakan untuk peta jalan dan tidak bisa dipakai untuk memetakan jaringan pertemanan di media sosial.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "933": {
+        "no": 33,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Data sekunder adalah data yang dikumpulkan sendiri oleh peneliti melalui observasi, wawancara, atau kuesioner.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "934": {
+        "no": 34,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Diagram pencar (scatter plot) digunakan untuk menunjukkan hubungan antara dua variabel dalam bentuk titik-titik pada bidang koordinat.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "935": {
+        "no": 35,
+        "type": "bs",
+        "zone": 5,
+        "points": 2,
+        "text": "Tentukan benar atau salah pernyataan berikut:<br><br>“Blockly lebih cocok digunakan sebagai jembatan menuju pemrograman teks karena blok kodenya dapat dilihat dalam bentuk kode teks asli.”",
+        "options": [
+          "Benar",
+          "Salah"
+        ]
+      },
+      "936": {
+        "no": 36,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Sekolah memetakan (a) struktur organisasi sekolah dan (b) jaringan pertemanan antarsiswa di media sosial. Pasangan struktur data yang paling tepat adalah …",
+        "options": [
+          "(a) tree, (b) graph",
+          "(a) graph, (b) tree",
+          "(a) stack, (b) queue",
+          "(a) queue, (b) stack"
+        ]
+      },
+      "937": {
+        "no": 37,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Dalam survei ditemukan ada siswa berusia 250 tahun. Masalah data tersebut adalah …",
+        "options": [
+          "Data duplikat",
+          "Format tidak konsisten",
+          "Outlier (nilai tidak masuk akal)",
+          "Data hilang"
+        ]
+      },
+      "938": {
+        "no": 38,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Bilangan desimal <code>200</code> jika dikonversi ke sistem bilangan heksadesimal adalah …",
+        "options": [
+          "164<sub>16</sub>",
+          "8C<sub>16</sub>",
+          "C8<sub>16</sub>",
+          "200<sub>16</sub>"
+        ]
+      },
+      "939": {
+        "no": 39,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Manakah pernyataan yang BENAR tentang perbedaan Scratch dan Blockly?",
+        "options": [
+          "Scratch bloknya dapat dikonversi ke kode teks JavaScript/Python, sedangkan Blockly hanya untuk membuat game dan animasi.",
+          "Blockly menggunakan blok visual seperti puzzle dan fokus pada game, animasi, dan cerita interaktif dengan Scratch Cat dan Stage.",
+          "Scratch fokus pada game, animasi, dan cerita interaktif dengan sprite dan Stage; Blockly bloknya dapat dikonversi/dilihat sebagai kode teks (JavaScript, Python, atau PHP) dan sering dipakai sebagai mesin dasar aplikasi lain.",
+          "Scratch dan Blockly sama-sama tidak memiliki blok visual dan sama-sama hanya dipakai untuk pemrograman teks."
+        ]
+      },
+      "940": {
+        "no": 40,
+        "type": "uraian",
+        "zone": 5,
+        "points": 5,
+        "text": "Manakah pseudocode yang BENAR untuk menampilkan 'Genap' jika sebuah bilangan habis dibagi 2, dan 'Ganjil' jika tidak?",
+        "options": [
+          "RECEIVE bilangan; IF bilangan MOD 2 = 1 THEN SEND 'Genap' TO DISPLAY; ELSE SEND 'Ganjil' TO DISPLAY; END IF",
+          "RECEIVE bilangan; IF bilangan MOD 2 = 0 THEN SEND 'Ganjil' TO DISPLAY; ELSE SEND 'Genap' TO DISPLAY; END IF",
+          "RECEIVE bilangan; IF bilangan MOD 2 = 0 THEN SEND 'Genap' TO DISPLAY; ELSE SEND 'Ganjil' TO DISPLAY; END IF",
+          "RECEIVE bilangan; IF bilangan / 2 = 0 THEN SEND 'Genap' TO DISPLAY; ELSE SEND 'Ganjil' TO DISPLAY; END IF"
+        ]
+      }
+    }
+  },
+  "keys": {
+    "7": {
+      "701": {
+        "correct": 1,
+        "explanation": "Berpikir komputasional menyelesaikan masalah dengan langkah yang sistematis, terstruktur, dan logis."
+      },
+      "702": {
+        "correct": 2,
+        "explanation": "Urutan langkah untuk menyelesaikan suatu tugas disebut algoritma."
+      },
+      "703": {
+        "correct": 3,
+        "explanation": "Algoritma sekuensial berjalan berurutan tanpa percabangan atau pengulangan."
+      },
+      "704": {
+        "correct": 1,
+        "explanation": "Perulangan memakai struktur for, while, atau repeat."
+      },
+      "705": {
+        "correct": 2,
+        "explanation": "Kondisi benar/salah menentukan instruksi yang dijalankan — itu algoritma percabangan."
+      },
+      "706": {
+        "correct": 1,
+        "explanation": "Nilai 80 memenuhi syarat &gt;= 75, jadi yang tampil adalah 'Lulus'."
+      },
+      "707": {
+        "correct": 1,
+        "explanation": "Belah ketupat (diamond) adalah simbol keputusan pada flowchart."
+      },
+      "708": {
+        "correct": 2,
+        "explanation": "Objek yang digerakkan dan dikendalikan dalam proyek Scratch disebut sprite."
+      },
+      "709": {
+        "correct": 1,
+        "explanation": "Blok Control mengatur berapa kali perintah dijalankan, misalnya pada perulangan."
+      },
+      "710": {
+        "correct": 2,
+        "explanation": "Surat pribadi elektronik memakai bahasa santai atau nonformal."
+      },
+      "711": {
+        "correct": 1,
+        "explanation": "SUM menjumlahkan sekumpulan angka pada satu atau beberapa sel."
+      },
+      "712": {
+        "correct": 0,
+        "explanation": "COUNT menghitung banyaknya data pada suatu rentang sel."
+      },
+      "713": {
+        "correct": 1,
+        "explanation": "SUMIF menjumlahkan data yang memenuhi kriteria atau kondisi tertentu."
+      },
+      "714": {
+        "correct": 2,
+        "explanation": "Fungsi NOT membalik nilai logika: TRUE menjadi FALSE."
+      },
+      "715": {
+        "correct": 1,
+        "explanation": "Ascending mengurutkan dari terkecil ke terbesar: 60, 70, 85, 95."
+      },
+      "716": {
+        "correct": 2,
+        "explanation": "Format Currency menampilkan nilai uang lengkap dengan simbol mata uang."
+      },
+      "717": {
+        "correct": 1,
+        "explanation": "Remove Duplicates menghapus data ganda sehingga tersisa data yang unik."
+      },
+      "718": {
+        "correct": 0,
+        "explanation": "Rentang sel ditulis dengan titik dua: =MAX(C2:C11), bukan dengan tanda +."
+      },
+      "719": {
+        "correct": 2,
+        "explanation": "Fakta mentah yang belum bermakna langsung disebut data."
+      },
+      "720": {
+        "correct": 0,
+        "explanation": "Bookmark menandai halaman web agar dapat dibuka kembali dengan cepat."
+      },
+      "721": {
+        "correct": 1,
+        "explanation": "Penyimpanan cloud bersifat online dan dapat diakses dari berbagai perangkat dengan akun yang sama."
+      },
+      "722": {
+        "correct": 1,
+        "explanation": "Kesesuaian hasil pencarian dengan kebutuhan pencari disebut relevansi hasil pencarian."
+      },
+      "723": {
+        "correct": 3,
+        "explanation": "Banyaknya iklan tidak memengaruhi relevansi. Yang berpengaruh: ketepatan kata kunci, kredibilitas sumber, dan tanggal publikasi."
+      },
+      "724": {
+        "correct": 3,
+        "explanation": "Informasi palsu yang sengaja dibuat untuk menipu disebut disinformasi."
+      },
+      "725": {
+        "correct": 2,
+        "explanation": "Sumber kredibel mencantumkan penulis yang jelas dan ahli, atau berasal dari lembaga resmi."
+      },
+      "726": {
+        "correct": 0,
+        "explanation": "Pseudocode memadukan bahasa sehari-hari dengan gaya penulisan kode pemrograman."
+      },
+      "727": {
+        "correct": 1,
+        "explanation": "Flowchart adalah representasi visual algoritma dengan simbol-simbol."
+      },
+      "728": {
+        "correct": 2,
+        "explanation": "Descending mengurutkan data dari terbesar ke terkecil."
+      },
+      "729": {
+        "correct": 1,
+        "explanation": "AVERAGE menghitung nilai rata-rata dari sekumpulan data."
+      },
+      "730": {
+        "correct": 3,
+        "explanation": "Disinformasi adalah informasi palsu yang sengaja dibuat untuk menipu atau merugikan pihak tertentu."
+      },
+      "731": {
+        "correct": 0,
+        "explanation": "Benar — itulah ciri algoritma perulangan."
+      },
+      "732": {
+        "correct": 1,
+        "explanation": "Salah — yang menjumlahkan adalah fungsi SUM; COUNT menghitung banyaknya data."
+      },
+      "733": {
+        "correct": 1,
+        "explanation": "Salah — urutan descending yang benar adalah 90, 85, 75."
+      },
+      "734": {
+        "correct": 0,
+        "explanation": "Benar — bookmark memang digunakan untuk menandai dan membuka kembali halaman web dengan cepat."
+      },
+      "735": {
+        "correct": 0,
+        "explanation": "Benar — bahasa yang objektif, netral, dan tidak berlebihan adalah ciri sumber yang kredibel."
+      },
+      "736": {
+        "correct": 3,
+        "explanation": "Sekuensial = berurutan tanpa cabang/ulang; perulangan = berulang hingga kondisi terpenuhi; percabangan = langkah berbeda berdasarkan kondisi."
+      },
+      "737": {
+        "correct": 1,
+        "explanation": "Kesalahannya pada kondisi IF nilai > 75; yang benar adalah IF nilai >= 75 agar nilai tepat 75 dinyatakan lulus."
+      },
+      "738": {
+        "correct": 3,
+        "explanation": "Fungsi MIN mencari nilai terkecil. Dari data 85, 70, 95, 60, nilai terkecilnya adalah 60."
+      },
+      "739": {
+        "correct": 2,
+        "explanation": "Pernyataan itu hoaks: klaim menyembuhkan semua penyakit dalam semalam disertai ajakan menyebarkan, dibuat untuk menipu."
+      },
+      "740": {
+        "correct": 3,
+        "explanation": "Tiga cara menyimpan konten digital: bookmark, penyimpanan cloud, dan aplikasi catatan. Menghapus halaman justru menghilangkan kontennya."
+      }
+    },
+    "8": {
+      "801": {
+        "correct": 1,
+        "explanation": "VLOOKUP mencari nilai pada kolom terkiri (vertikal). HLOOKUP dipakai bila data disusun horizontal."
+      },
+      "802": {
+        "correct": 1,
+        "explanation": "Data tersusun horizontal dicari dengan HLOOKUP."
+      },
+      "803": {
+        "correct": 0,
+        "explanation": "Urutan yang benar: =HLOOKUP(lookup_value, table_array, row_index_num, [range_lookup]). Pada rumus Rudi, lookup_value dan table_array tertukar."
+      },
+      "804": {
+        "correct": 2,
+        "explanation": "column_index_num menyatakan nomor kolom yang nilainya ingin diambil pada VLOOKUP."
+      },
+      "805": {
+        "correct": 2,
+        "explanation": "INDEX mengambil nilai elemen berdasarkan nomor indeks baris dan kolom."
+      },
+      "806": {
+        "correct": 1,
+        "explanation": "MATCH mencari nilai tertentu dan mengembalikan posisi relatifnya dalam bentuk angka."
+      },
+      "807": {
+        "correct": 2,
+        "explanation": "Perbandingan persentase dalam satu seri data ditampilkan sebagai pie chart (grafik lingkaran)."
+      },
+      "808": {
+        "correct": 1,
+        "explanation": "Pie chart sebaiknya dipakai untuk satu seri data dengan tidak lebih dari tujuh kategori."
+      },
+      "809": {
+        "correct": 1,
+        "explanation": "Ada beberapa kriteria sekaligus (jenis barang, cabang, dan bulan), jadi fungsi yang tepat adalah SUMIFS."
+      },
+      "810": {
+        "correct": 1,
+        "explanation": "PivotTable satu dimensi meringkas data berdasarkan satu kolom atau satu variabel utama."
+      },
+      "811": {
+        "correct": 1,
+        "explanation": "g(5) = 4 × 5 − 6 = 20 − 6 = 14."
+      },
+      "812": {
+        "correct": 0,
+        "explanation": "Fungsi memetakan setiap anggota himpunan P ke tepat satu anggota himpunan Q."
+      },
+      "813": {
+        "correct": 0,
+        "explanation": "Surjektif artinya setiap elemen pada himpunan B memiliki pasangan dari A."
+      },
+      "814": {
+        "correct": 2,
+        "explanation": "Bijektif adalah fungsi yang sekaligus surjektif dan injektif."
+      },
+      "815": {
+        "correct": 1,
+        "explanation": "Grafik berupa garis horizontal sejajar sumbu x adalah ciri fungsi konstan."
+      },
+      "816": {
+        "correct": 1,
+        "explanation": "f(4) = 3 × 4 + 2 = 12 + 2 = 14."
+      },
+      "817": {
+        "correct": 2,
+        "explanation": "Perbandingan dua fungsi polinomial disebut fungsi rasional."
+      },
+      "818": {
+        "correct": 1,
+        "explanation": "Invers dari fungsi eksponen adalah fungsi logaritma."
+      },
+      "819": {
+        "correct": 2,
+        "explanation": "Anggota himpunan P adalah 2, 4, 6, dan 8 — yang termasuk adalah 6."
+      },
+      "820": {
+        "correct": 1,
+        "explanation": "Gabungan memuat semua elemen A dan B tanpa pengulangan: {1, 2, 3, 4, 5, 6, 7}."
+      },
+      "821": {
+        "correct": 2,
+        "explanation": "Pengelompokan operasi tanpa mengubah hasilnya adalah hukum asosiatif."
+      },
+      "822": {
+        "correct": 2,
+        "explanation": "Sistem bilangan dengan 10 digit 0–9 adalah desimal."
+      },
+      "823": {
+        "correct": 1,
+        "explanation": "10010₂ = 1×16 + 0×8 + 0×4 + 1×2 + 0×1 = 18."
+      },
+      "824": {
+        "correct": 0,
+        "explanation": "70 ÷ 8 = 8 sisa 6; 8 ÷ 8 = 1 sisa 0; 1 ÷ 8 = 0 sisa 1. Sisa dibaca dari bawah: 106₈."
+      },
+      "825": {
+        "correct": 1,
+        "explanation": "Undo memakai stack (LIFO): aksi terakhir yang masuk adalah yang pertama dibatalkan."
+      },
+      "826": {
+        "correct": 1,
+        "explanation": "Pengurutan berdasarkan digit penyusun dari digit terkecil adalah Radix Sort."
+      },
+      "827": {
+        "correct": 0,
+        "explanation": "PivotTable dipakai untuk mengelompokkan dan meringkas data secara cepat."
+      },
+      "828": {
+        "correct": 2,
+        "explanation": "Strategi Greedy selalu mengambil pilihan terbesar/terbaik saat ini terlebih dahulu."
+      },
+      "829": {
+        "correct": 2,
+        "explanation": "Stack bersifat LIFO: data terakhir yang masuk adalah yang pertama keluar."
+      },
+      "830": {
+        "correct": 3,
+        "explanation": "Fungsi injektif memetakan anggota domain yang berbeda ke kodomain yang berbeda pula."
+      },
+      "831": {
+        "correct": 1,
+        "explanation": "Salah — tabel yang disusun vertikal dicari dengan VLOOKUP, bukan HLOOKUP."
+      },
+      "832": {
+        "correct": 1,
+        "explanation": "Salah — INDEX dapat melakukan pencarian secara vertikal maupun horizontal berdasarkan indeks baris dan kolom."
+      },
+      "833": {
+        "correct": 1,
+        "explanation": "Salah — grafik lingkaran sebaiknya digunakan untuk satu seri data dengan tidak lebih dari tujuh kategori."
+      },
+      "834": {
+        "correct": 0,
+        "explanation": "Benar. Biner (basis 2) hanya memakai dua digit: 0 dan 1."
+      },
+      "835": {
+        "correct": 1,
+        "explanation": "Salah — Blockly Games bersifat terbuka, gratis, dan dapat digunakan tanpa mendaftar."
+      },
+      "836": {
+        "correct": 1,
+        "explanation": "Tabel vertikal dicari dengan VLOOKUP. Rumus umumnya: =VLOOKUP(lookup_value, table_array, column_index_num, [range_lookup])."
+      },
+      "837": {
+        "correct": 2,
+        "explanation": "Surjektif: semua elemen B memiliki pasangan dari A. Injektif: elemen berbeda di A dipetakan ke elemen berbeda di B. Bijektif: sekaligus surjektif dan injektif."
+      },
+      "838": {
+        "correct": 0,
+        "explanation": "45 ÷ 2 berulang: sisa dibaca dari bawah menghasilkan 101101. Jadi 45₁₀ = 101101₂."
+      },
+      "839": {
+        "correct": 0,
+        "explanation": "Stack efisien untuk menghitung ekspresi kompleks tanpa kehilangan urutan operasi, dan strukturnya rapi untuk operand dan operator hingga evaluasi selesai."
+      },
+      "840": {
+        "correct": 2,
+        "explanation": "2021: 180 · 2022: 192 · 2023: 204 · 2024: 216 · 2025: 228 · 2026: 240 · 2027: 252 — pertama kali mencapai ≥ 250 pada tahun 2027."
+      }
+    },
+    "9": {
+      "901": {
+        "correct": 1,
+        "explanation": "Penataan dan penyimpanan data agar efisien diakses dan dimodifikasi diatur oleh struktur data."
+      },
+      "902": {
+        "correct": 1,
+        "explanation": "Array mengakses elemen dengan cepat berdasarkan posisi (indeks) — nilai ke-5 langsung diambil lewat indeksnya."
+      },
+      "903": {
+        "correct": 1,
+        "explanation": "Ukuran array bersifat tetap, sehingga sulit menambah atau mengurangi elemen setelah dibuat."
+      },
+      "904": {
+        "correct": 2,
+        "explanation": "Linked list memudahkan menambah atau menghapus elemen di tengah daftar tanpa menggeser semua elemen lain."
+      },
+      "905": {
+        "correct": 1,
+        "explanation": "Stack bekerja dengan prinsip LIFO (Last In, First Out): elemen yang terakhir masuk adalah yang pertama keluar."
+      },
+      "906": {
+        "correct": 1,
+        "explanation": "Queue bekerja first-in, first-out — persis seperti antrean."
+      },
+      "907": {
+        "correct": 2,
+        "explanation": "Simpul tanpa anak pada tree disebut leaf node (simpul daun)."
+      },
+      "908": {
+        "correct": 2,
+        "explanation": "Root adalah simpul paling atas — dalam struktur organisasi sekolah, root-nya adalah Kepala Sekolah."
+      },
+      "909": {
+        "correct": 1,
+        "explanation": "Binary search tree menyimpan data terurut sehingga pencarian dengan perbandingan nilai menjadi cepat."
+      },
+      "910": {
+        "correct": 2,
+        "explanation": "Hubungan antara dua simpul pada graph disebut edge (sisi)."
+      },
+      "911": {
+        "correct": 2,
+        "explanation": "Graph yang sisinya berbobot disebut weighted graph."
+      },
+      "912": {
+        "correct": 1,
+        "explanation": "Pada peta, vertex mewakili persimpangan atau lokasi tempat, sedangkan edge mewakili jalan penghubungnya."
+      },
+      "913": {
+        "correct": 1,
+        "explanation": "Hubungan 'mengikuti' hanya berlaku satu arah, jadi graph-nya adalah directed graph."
+      },
+      "914": {
+        "correct": 0,
+        "explanation": "Rute terpendek/tercepat pada graph dicari dengan algoritma Dijkstra dan A*."
+      },
+      "915": {
+        "correct": 1,
+        "explanation": "Ciri-ciri tersebut adalah milik Scratch."
+      },
+      "916": {
+        "correct": 2,
+        "explanation": "Blok Blockly dapat dilihat/dikonversi menjadi kode teks nyata seperti Python atau JavaScript."
+      },
+      "917": {
+        "correct": 2,
+        "explanation": "Sistem bilangan 10 digit 0–9 adalah desimal."
+      },
+      "918": {
+        "correct": 1,
+        "explanation": "Heksadesimal hanya memakai digit 0–9 dan huruf A–F. '1A3' sah; G, Z, dan Q bukan digit heksadesimal."
+      },
+      "919": {
+        "correct": 1,
+        "explanation": "A = 10, jadi A4₁₆ = 10 × 16 + 4 = 164."
+      },
+      "920": {
+        "correct": 0,
+        "explanation": "Data 1011 memiliki tiga bit 1 (sudah ganjil), jadi bit parity yang ditambahkan adalah 0 agar jumlahnya tetap ganjil."
+      },
+      "921": {
+        "correct": 1,
+        "explanation": "Parity ganjil (odd parity) membuat jumlah total bit 1 menjadi ganjil."
+      },
+      "922": {
+        "correct": 2,
+        "explanation": "Memakai kembali kode yang sudah ada disebut reusability."
+      },
+      "923": {
+        "correct": 1,
+        "explanation": "Menyembunyikan kompleksitas di balik tampilan yang sederhana disebut abstraction."
+      },
+      "924": {
+        "correct": 2,
+        "explanation": "Perintah SEND … TO DISPLAY menampilkan teks ke layar pada pseudocode."
+      },
+      "925": {
+        "correct": 2,
+        "explanation": "IF membuat keputusan: perintah dijalankan hanya jika kondisinya terpenuhi."
+      },
+      "926": {
+        "correct": 0,
+        "explanation": "Hubungan hierarki (atasan-bawahan) digambarkan dengan struktur data tree."
+      },
+      "927": {
+        "correct": 3,
+        "explanation": "Basis 16 dengan digit 0–9 dan huruf A–F adalah heksadesimal."
+      },
+      "928": {
+        "correct": 1,
+        "explanation": "Nilai yang jauh berbeda dari nilai lainnya disebut outlier."
+      },
+      "929": {
+        "correct": 0,
+        "explanation": "Bit tambahan untuk mendeteksi kesalahan transmisi adalah parity bit."
+      },
+      "930": {
+        "correct": 1,
+        "explanation": "Perbandingan bagian terhadap keseluruhan ditunjukkan dengan diagram lingkaran."
+      },
+      "931": {
+        "correct": 1,
+        "explanation": "Salah — ukuran array bersifat tetap, sehingga sulit menambah atau mengurangi elemen setelah array dibuat."
+      },
+      "932": {
+        "correct": 1,
+        "explanation": "Salah — graph juga dipakai untuk jaringan pertemanan, rekomendasi teman, jaringan komputer, dan banyak hubungan lainnya, bukan hanya peta jalan."
+      },
+      "933": {
+        "correct": 1,
+        "explanation": "Salah — data yang dikumpulkan sendiri adalah data primer. Data sekunder adalah data yang sudah dikumpulkan dan dibagikan pihak lain, misalnya data BPS."
+      },
+      "934": {
+        "correct": 0,
+        "explanation": "Benar — scatter plot menunjukkan hubungan dua variabel lewat titik-titik pada bidang koordinat."
+      },
+      "935": {
+        "correct": 0,
+        "explanation": "Benar — blok Blockly dapat dikonversi menjadi kode teks asli, sehingga cocok sebagai jembatan ke pemrograman teks."
+      },
+      "936": {
+        "correct": 0,
+        "explanation": "Struktur organisasi bersifat hierarkis → tree (root-nya kepala sekolah). Jaringan pertemanan tidak hierarkis dan saling terhubung → graph (vertex = siswa, edge = hubungan pertemanan)."
+      },
+      "937": {
+        "correct": 2,
+        "explanation": "Usia 250 tahun adalah outlier — nilai yang tidak masuk akal. Langkahnya: deteksi outlier, lalu periksa dan perbaiki atau hapus nilai tersebut. (Masalah lain pada survei yang sama: baris tanpa usia = data hilang; nama tercatat dua kali = duplikat; format tanggal berbeda = format tidak konsisten.)"
+      },
+      "938": {
+        "correct": 2,
+        "explanation": "200 ÷ 16 = 12 sisa 8; 12 ÷ 16 = 0 sisa 12 (C). Sisa dibaca dari akhir: C8₁₆. Jadi 200₁₀ = C8₁₆."
+      },
+      "939": {
+        "correct": 2,
+        "explanation": "Scratch fokus pada game, animasi, dan cerita interaktif dengan sprite dan Stage. Blockly bloknya dapat dikonversi ke teks nyata (JavaScript, Python, PHP) dan sering menjadi mesin dasar aplikasi lain seperti Code.org dan App Inventor."
+      },
+      "940": {
+        "correct": 2,
+        "explanation": "Bilangan habis dibagi 2 berarti sisa baginya (MOD 2) sama dengan 0 → tampilkan 'Genap'; selain itu 'Ganjil'."
+      }
+    }
+  },
+  "config": {
+    "adminCode": "GANTI_DENGAN_KODE_ADMIN"
+  }
+}
