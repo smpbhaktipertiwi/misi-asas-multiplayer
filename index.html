@@ -106,7 +106,7 @@
         flex:1; min-height:0; display:flex; flex-direction:column;
         background:#87ceeb; overflow:hidden; position:relative;
       }
-      #game3d{ display:block; width:100%; flex:1; min-height:0; touch-action:none; cursor:grab; background:linear-gradient(#87ceeb,#cfeeff); }
+      #game3d{ display:block; position:relative; width:100%; flex:1; min-height:0; touch-action:none; cursor:grab; background:linear-gradient(#87ceeb,#cfeeff); }
       #game3d:active{ cursor:grabbing; }
       #game3d canvas{ display:block; width:100%; height:100%; }
       .cam-btns{ position:absolute; right:12px; top:12px; display:flex; gap:6px; z-index:5; }
@@ -229,7 +229,7 @@
       }
       @media (pointer: coarse){ .controls-hint{ display:none; } }
       .controls-hint kbd{
-        font-family:"JetBrains Mono",monospace; font-size:.75rem; background:var(--panel);
+        font-family:"JetBrains Mono",monospace; font-size:.75rem; background:var(--panel); color:var(--ink);
         border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:1px 7px;
       }
       @media (pointer: coarse){ .controls-hint .kb-only{ display:none; } }
@@ -347,6 +347,10 @@
       }
       .color-pick.sel{ border-color:var(--ink); transform:scale(1.06); }
       .howto{ display:grid; gap:8px; margin:14px 0 4px; }
+      .howto-details summary{ cursor:pointer; font-weight:800; font-size:.88rem; color:var(--ink); padding:8px 0 2px; list-style:none; }
+      .howto-details summary::-webkit-details-marker{ display:none; }
+      .howto-details summary::before{ content:"▸ "; color:var(--green); }
+      .howto-details[open ] summary::before{ content:"▾ "; }
       .howto div{ display:flex; gap:10px; font-size:.88rem; font-weight:600; line-height:1.45; align-items:flex-start; }
       .howto .n{ flex:none; width:24px; height:24px; border-radius:8px; background:var(--green); color:#fff; display:grid; place-items:center; font-weight:800; font-size:.8rem; margin-top:1px; }
 
@@ -434,26 +438,27 @@
               <button class="btn" id="btnRestart" type="button">↺ Mulai Ulang dari Awal</button>
               <button class="btn fs-btn" id="btnFullscreen" type="button" aria-label="Masuk atau keluar layar penuh">⛶ Layar Penuh</button>
             </div>
-            <div id="game3d" role="img" aria-label="Dunia 3D Zona 1: Lembah Data bergaya blok. Gunakan joystick analog atau WASD untuk bergerak, seret layar untuk memutar kamera, cubit dua jari untuk zoom."></div>
-            <div class="stage-banner" id="stageBanner">🌿 <b>Zona 1 — Lembah Data</b> · Selesaikan <span id="bannerTotal">8</span> portal soal — satu kristal satu soal — untuk membuka gerbang zona ini.</div>
-            <div class="cam-btns" aria-label="Kontrol kamera">
-              <button type="button" id="camLeft" aria-label="Putar kamera ke kiri">⟲ Kamera</button>
-              <button type="button" id="camRight" aria-label="Putar kamera ke kanan">Kamera ⟳</button>
+            <div id="game3d" role="img" aria-label="Dunia 3D Zona 1: Lembah Data bergaya blok. Gunakan joystick analog atau WASD untuk bergerak, seret layar untuk memutar kamera, cubit dua jari untuk zoom.">
+              <div class="stage-banner" id="stageBanner">🌿 <b>Zona 1 — Lembah Data</b> · Selesaikan <span id="bannerTotal">8</span> portal soal — satu kristal satu soal — untuk membuka gerbang zona ini.</div>
+              <div class="cam-btns" aria-label="Kontrol kamera">
+                <button type="button" id="camLeft" aria-label="Putar kamera ke kiri">⟲ Kamera</button>
+                <button type="button" id="camRight" aria-label="Putar kamera ke kanan">Kamera ⟳</button>
+              </div>
+              <nav class="game-menu" aria-label="Menu dalam game">
+                <button type="button" data-panel="panelRank">🏆 Peringkat</button>
+                <button type="button" data-panel="panelPeta">🗺️ Peta</button>
+                <button type="button" id="btnAdminOpen">✏️ Admin</button>
+                <button type="button" id="btnLogout">🚪 Keluar</button>
+              </nav>
+              <button class="interact-btn" id="btnInteract" type="button">⚡ Buka Portal</button>
+              <div class="joystick" id="joystick" role="application" aria-label="Joystick analog — dorong tuas untuk bergerak ke segala arah">
+                <div class="joy-knob" id="joyKnob"></div>
+              </div>
+              <p class="controls-hint">
+                <span class="kb-only">Gerak: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / panah &nbsp;•&nbsp; Kamera: seret &nbsp;•&nbsp; Buka portal: <kbd>E</kbd> / <kbd>Spasi</kbd> &nbsp;•&nbsp; </span>
+                Dekati kristal ungu sampai tombol Buka Portal muncul, lalu tekan tombol itu untuk membuka soalnya. Geser layar untuk memutar kamera, cubit dua jari untuk zoom.
+              </p>
             </div>
-            <nav class="game-menu" aria-label="Menu dalam game">
-              <button type="button" data-panel="panelRank">🏆 Peringkat</button>
-              <button type="button" data-panel="panelPeta">🗺️ Peta</button>
-              <button type="button" id="btnAdminOpen">✏️ Admin</button>
-              <button type="button" id="btnLogout">🚪 Keluar</button>
-            </nav>
-            <button class="interact-btn" id="btnInteract" type="button">⚡ Buka Portal</button>
-            <div class="joystick" id="joystick" role="application" aria-label="Joystick analog — dorong tuas untuk bergerak ke segala arah">
-              <div class="joy-knob" id="joyKnob"></div>
-            </div>
-            <p class="controls-hint">
-              <span class="kb-only">Gerak: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / panah &nbsp;•&nbsp; Kamera: seret &nbsp;•&nbsp; Buka portal: <kbd>E</kbd> / <kbd>Spasi</kbd> &nbsp;•&nbsp; </span>
-              Dekati kristal ungu sampai tombol Buka Portal muncul, lalu tekan tombol itu untuk membuka soalnya. Geser layar untuk memutar kamera, cubit dua jari untuk zoom.
-            </p>
           </div>
         </div>
       </div>
@@ -521,11 +526,14 @@
             <label>Warna avatar</label>
             <div class="color-row" id="colorRow"></div>
           </div>
-          <div class="howto">
-            <div><span class="n">1</span><span>Jelajahi dunia blok 3D dengan joystick analog — geser layar untuk memutar kamera, cubit untuk zoom — lalu <b>dekati kristal portal</b> yang berkilau sampai tombol <b>Buka Portal</b> muncul, lalu tekan tombol itu untuk membuka soalnya. Soal hanya bisa dibuka dengan mendekat.</span></div>
-            <div><span class="n">2</span><span>Jawab soalnya. Benar = dapat fragmen kunci + skor ASAS. Salah = kehilangan 1 nyawa, dan kunci jawabannya tidak ditampilkan. Kalau 3 nyawa habis, semua misi dibersihkan dan permainan ulang dari awal. Lembar soal bisa ditutup dulu tanpa menjawab kalau mau mencari portal yang lebih mudah.</span></div>
-            <div><span class="n">3</span><span>Kumpulkan fragmen tiap zona, lalu masuk <b>gerbang</b> di pojok kanan atas peta untuk lanjut ke zona berikutnya — sampai Zona 5, markas <b>Raja Bug</b>. Peringkat dan peta ada di tombol menu dalam game.</span></div>
-          </div>
+          <details class="howto-details" id="howtoDetails" open>
+            <summary>Cara bermain — ketuk untuk membuka</summary>
+            <div class="howto">
+              <div><span class="n">1</span><span>Jelajahi dunia blok 3D dengan joystick analog — geser layar untuk memutar kamera, cubit untuk zoom — lalu <b>dekati kristal portal</b> yang berkilau sampai tombol <b>Buka Portal</b> muncul, lalu tekan tombol itu untuk membuka soalnya. Soal hanya bisa dibuka dengan mendekat.</span></div>
+              <div><span class="n">2</span><span>Jawab soalnya. Benar = dapat fragmen kunci + skor ASAS. Salah = kehilangan 1 nyawa, dan kunci jawabannya tidak ditampilkan. Kalau 3 nyawa habis, semua misi dibersihkan dan permainan ulang dari awal. Lembar soal bisa ditutup dulu tanpa menjawab kalau mau mencari portal yang lebih mudah.</span></div>
+              <div><span class="n">3</span><span>Kumpulkan fragmen tiap zona, lalu masuk <b>gerbang</b> di pojok kanan atas peta untuk lanjut ke zona berikutnya — sampai Zona 5, markas <b>Raja Bug</b>. Peringkat dan peta ada di tombol menu dalam game.</span></div>
+            </div>
+          </details>
           <p class="code-error" id="serverError" role="alert"></p>
           <div class="sheet-actions">
             <button class="btn primary" id="btnStart" type="submit" style="font-size:1.05rem;">▶ Mulai Petualangan</button>
@@ -2248,6 +2256,14 @@ AVATAR_COLORS.forEach(function(c, i){
   colorRow.appendChild(b);
 });
 
+  /* Di layar kecil, petunjuk cara bermain di layar login mulai tertutup
+     supaya tombol Mulai Petualangan langsung terlihat tanpa scroll jauh. */
+  try {
+    if (window.matchMedia("(max-width: 700px)").matches) {
+      var hd = document.getElementById("howtoDetails");
+      if (hd) hd.removeAttribute("open");
+    }
+  } catch (e) {}
 document.getElementById("startForm").addEventListener("submit", function(e){
   e.preventDefault();
   if (!isFirebaseReady()){
