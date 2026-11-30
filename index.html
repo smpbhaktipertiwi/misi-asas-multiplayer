@@ -1,0 +1,2500 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Misi ASAS: Petualangan Informatika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+    <!-- Firebase (Realtime Database + Anonymous Auth) — SDK compat 10.12.2, di-pin versinya.
+         config.js adalah TEMPLATE placeholder — isi dari Firebase console sebelum dipakai. -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <script src="config.js"></script>
+    <style>
+      button, [role="button"], select, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#eef3ec; --panel:#ffffff; --panel2:#f4f7f1; --ink:#1c2a1e; --muted:#5c6f5e;
+        --line:#d5e0d2; --accent:#e8a020; --accent-ink:#3d2c00; --green:#2e9e4f; --green-d:#1f7a3a;
+        --red:#d64541; --teal:#0f766e; --chip:#e7efe4;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#10160f; --panel:#1a231a; --panel2:#212b21; --ink:#eef4ec; --muted:#a7b8a4;
+          --line:#33452f; --accent:#f2b23c; --accent-ink:#2a1e00; --green:#3fbf68; --green-d:#2e9e4f;
+          --red:#f0685f; --teal:#2dd4bf; --chip:#263326;
+        }
+      }
+      html,body{ margin:0; padding:0; height:100%; }
+      body{
+        font-family:"Plus Jakarta Sans", system-ui, sans-serif;
+        background:var(--bg); color:var(--ink);
+        -webkit-font-smoothing:antialiased;
+        overflow:hidden;
+      }
+      .wrap{ height:100dvh; width:100%; display:flex; flex-direction:column; padding:0; }
+      /* Saat browser masuk fullscreen, stage tetap mengisi seluruh layar */
+      :fullscreen .wrap, :-webkit-full-screen .wrap{ height:100%; }
+      :fullscreen .stage, :-webkit-full-screen .stage{ height:100%; }
+
+      /* ---------- HUD — sekarang DI DALAM game (overlay fullscreen) ---------- */
+      .hud{
+        position:absolute; top:0; left:0; right:0; z-index:20;
+        display:flex; flex-wrap:nowrap; gap:6px; align-items:stretch;
+        padding:8px 10px;
+        background:linear-gradient(180deg, rgba(10,20,10,.88), rgba(10,20,10,.72));
+        border-bottom:1px solid rgba(255,255,255,.22);
+        backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
+        overflow-x:auto; scrollbar-width:none; color:#eaffea;
+      }
+      .hud::-webkit-scrollbar{ display:none; }
+      .hud .hud-card{ flex:none; padding:6px 10px; }
+      .hud .btn{ flex:none; }
+      @media (max-width: 760px){
+        .hud{ flex-wrap:wrap; overflow-x:visible; padding:7px 8px; gap:5px; }
+        .hud .hud-card{ padding:5px 8px; }
+        .hud-card .val{ font-size:.95rem; }
+        .hearts{ font-size:.95rem; }
+        .keydot{ width:11px; height:11px; }
+        .hud .btn{ min-height:38px; padding:7px 10px; font-size:.78rem; }
+        .player-chip .pname{ font-size:.82rem; }
+        .player-chip .pclass{ font-size:.66rem; }
+      }
+      .hud-card{
+        background:rgba(255,255,255,.10); border:1.5px solid rgba(255,255,255,.24); border-radius:12px;
+        padding:10px 14px; display:flex; align-items:center; gap:10px; color:#eaffea;
+      }
+      .hud-card .lab{ font-size:.62rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:#b9d1b5; }
+      .hud-card .val{ font-size:1.15rem; font-weight:800; line-height:1; }
+      .hearts{ font-size:1.15rem; letter-spacing:2px; line-height:1; }
+      .hearts .lost{ opacity:.22; filter:grayscale(1); }
+      .keys-display{ display:flex; gap:4px; flex-wrap:wrap; max-width:260px; }
+      .keydot{ width:14px; height:14px; border-radius:4px; background:rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.28); transform:rotate(45deg); flex:none; }
+      .keydot.got{ background:var(--accent); border-color:#b97e10; }
+      .hud-grow{ flex:1 1 140px; min-width:0; }
+      @media (max-width:760px){ .hud-grow{ flex:1 1 100%; order:5; } .keys-display{ max-width:none; } }
+      .player-chip{ display:flex; align-items:center; gap:9px; }
+      .avatar-swatch{ width:32px; height:32px; border-radius:9px; border:2px solid rgba(255,255,255,.45); flex:none; }
+      .player-chip .pname{ font-weight:800; font-size:.95rem; line-height:1.15; color:#fff; }
+      .player-chip .pclass{ font-size:.72rem; color:#cfe6cb; font-weight:600; }
+      .hud .btn{
+        background:rgba(255,255,255,.12); color:#eaffea; border-color:rgba(255,255,255,.32);
+      }
+      .hud .btn:hover{ border-color:var(--accent); color:#fff; }
+      .hud .btn.fs-btn{ background:var(--accent); color:var(--accent-ink); border-color:#b97e10; }
+      .btn{
+        font:inherit; font-weight:800; cursor:pointer; border-radius:12px; border:1.5px solid var(--line);
+        background:var(--panel); color:var(--ink); padding:9px 16px; min-height:44px;
+      }
+      .btn:hover{ border-color:var(--green); }
+      .btn.primary{ background:var(--green); border-color:var(--green-d); color:#fff; }
+      .btn.primary:hover{ background:var(--green-d); }
+      .btn.amber{ background:var(--accent); border-color:#b97e10; color:var(--accent-ink); }
+
+      /* ---------- Layout fullscreen ---------- */
+      .layout{ flex:1; min-height:0; position:relative; display:flex; flex-direction:column; }
+      .layout > .stage-wrap{ flex:1; min-height:0; display:flex; flex-direction:column; }
+
+      .stage{
+        flex:1; min-height:0;
+        background:#87ceeb; overflow:hidden; position:relative;
+      }
+      #game3d{ display:block; width:100%; height:100%; touch-action:none; cursor:grab; background:linear-gradient(#87ceeb,#cfeeff); }
+      #game3d:active{ cursor:grabbing; }
+      #game3d canvas{ display:block; width:100%; height:100%; }
+      .cam-btns{ position:absolute; right:12px; top:74px; display:flex; gap:6px; z-index:5; }
+      .cam-btns button{
+        font:inherit; font-weight:800; font-size:.78rem; cursor:pointer; min-height:40px;
+        background:rgba(16,32,14,.82); color:#eaffea; border:1.5px solid rgba(255,255,255,.35);
+        border-radius:10px; padding:8px 11px;
+      }
+      .cam-btns button:active{ transform:translateY(2px); }
+      .stage-banner{
+        position:absolute; left:12px; top:74px; background:rgba(16,32,14,.82); color:#eaffea;
+        border-radius:10px; padding:8px 12px; font-size:.8rem; font-weight:700; max-width:52%;
+        backdrop-filter: blur(2px); z-index:5;
+      }
+      .stage-banner b{ color:#ffd76a; }
+      .interact-btn{
+        position:absolute; right:12px; bottom:12px; display:none; z-index:8;
+        font:inherit; font-weight:800; font-size:.95rem; cursor:pointer;
+        background:var(--accent); color:var(--accent-ink); border:2px solid #b97e10;
+        border-radius:14px; padding:12px 18px; min-height:52px;
+        box-shadow:0 6px 0 #b97e10;
+        touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+      }
+      .interact-btn.show{ display:block; }
+      .interact-btn:active{ transform:translateY(3px); box-shadow:0 3px 0 #b97e10; }
+
+      /* Tombol menu dalam game: Misi / Peringkat / Peta / Admin */
+      .game-menu{
+        position:absolute; right:12px; top:126px; z-index:6;
+        display:flex; flex-direction:column; gap:7px;
+      }
+      .game-menu button{
+        font:inherit; font-weight:800; font-size:.8rem; cursor:pointer; min-height:42px;
+        background:rgba(16,32,14,.85); color:#eaffea; border:1.5px solid rgba(255,255,255,.35);
+        border-radius:11px; padding:8px 12px; text-align:left;
+        display:flex; align-items:center; gap:7px;
+      }
+      .game-menu button:active{ transform:translateY(2px); }
+      .game-menu button.on{ background:var(--accent); color:var(--accent-ink); border-color:#b97e10; }
+      @media (max-width: 700px){
+        .stage-banner{ max-width:54%; font-size:.72rem; top:132px; }
+        .cam-btns{ top:132px; }
+        .game-menu{ top:184px; }
+        .game-menu button{ font-size:.72rem; padding:7px 9px; min-height:38px; }
+        .cam-btns button{ font-size:.7rem; padding:7px 8px; }
+      }
+      @media (max-width: 380px){
+        .stage-banner{ top:168px; }
+        .cam-btns{ top:168px; }
+        .game-menu{ top:220px; }
+      }
+
+      /* Panel dalam game (misi / peringkat / peta) */
+      .game-panel{
+        position:fixed; inset:0; background:rgba(10,18,10,.62); display:none;
+        align-items:center; justify-content:center; padding:16px; z-index:45;
+      }
+      .game-panel.open{ display:flex; }
+      .game-panel .panel{ width:100%; max-width:520px; max-height:88dvh; overflow:auto; margin:0; }
+      .panel-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+      .panel-close{
+        font:inherit; font-weight:800; cursor:pointer; flex:none;
+        width:40px; height:40px; min-height:40px; border-radius:11px;
+        border:1.5px solid var(--line); background:var(--panel2); color:var(--ink); font-size:1rem;
+      }
+      /* Tombol ✕ di pojok kanan atas setiap lembar (sheet) yang dibuka:
+         soal, admin, gerbang kode, dan layar zona selesai — semua bisa
+         ditutup dari ✕ ini. */
+      .sheet{ position:relative; }
+      .sheet-close{
+        position:absolute; top:12px; right:12px; z-index:3;
+        font:inherit; font-weight:800; cursor:pointer;
+        width:40px; height:40px; min-height:40px; border-radius:11px;
+        border:1.5px solid var(--line); background:var(--panel2); color:var(--ink); font-size:1rem;
+      }
+      #qSheet h2{ padding-right:46px; }
+
+      /* Admin */
+      .admin-q{
+        background:var(--panel2); border:1.5px solid var(--line); border-radius:14px;
+        padding:13px; margin-bottom:12px;
+      }
+      .admin-q h3{ margin:0 0 10px; font-size:.92rem; font-weight:800; }
+      .admin-q .field{ margin-bottom:9px; }
+      .admin-q textarea{
+        font:inherit; width:100%; font-weight:600; padding:9px 11px; border-radius:10px;
+        border:2px solid var(--line); background:var(--panel); color:var(--ink);
+        min-height:64px; resize:vertical; line-height:1.45;
+      }
+      .admin-q input[type="text"], .admin-q input[type="number"], .admin-q select{
+        font:inherit; width:100%; font-weight:700; padding:9px 11px; border-radius:10px;
+        border:2px solid var(--line); background:var(--panel); color:var(--ink); min-height:44px;
+      }
+      .admin-grid{ display:grid; grid-template-columns:1fr 110px; gap:9px; }
+      .select-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .admin-link{
+        display:block; width:100%; margin-top:12px; text-align:center;
+        background:none; border:none; font:inherit; font-weight:800; cursor:pointer;
+        color:var(--teal); padding:10px; min-height:44px; text-decoration:underline;
+      }
+
+      /* Joystick analog melayang di kiri bawah panggung */
+      .joystick{
+        display:none; position:absolute; left:16px; bottom:16px; z-index:6;
+        width:128px; height:128px; border-radius:50%;
+        background:rgba(16,32,14,.55); border:1.5px solid rgba(255,255,255,.35);
+        touch-action:none; user-select:none; -webkit-user-select:none;
+      }
+      @media (pointer: coarse){ .joystick{ display:block; } }
+      .joy-knob{
+        position:absolute; left:50%; top:50%; width:58px; height:58px; border-radius:50%;
+        background:rgba(255,255,255,.24); border:2px solid rgba(255,255,255,.6);
+        transform:translate(-50%,-50%);
+        box-shadow:0 4px 10px rgba(0,0,0,.35);
+        pointer-events:none;
+      }
+      .joy-knob::after{
+        content:"✥"; position:absolute; inset:0; display:grid; place-items:center;
+        color:rgba(255,255,255,.85); font-size:1.3rem; font-weight:800;
+      }
+      .controls-hint{
+        position:absolute; left:50%; transform:translateX(-50%); bottom:10px; z-index:4;
+        text-align:center; color:#eaffea; font-size:.78rem; font-weight:600; margin:0;
+        background:rgba(16,32,14,.72); border-radius:14px; padding:6px 14px;
+        max-width:min(92%, 640px); line-height:1.5;
+        pointer-events:none;
+      }
+      @media (pointer: coarse){ .controls-hint{ display:none; } }
+      .controls-hint kbd{
+        font-family:"JetBrains Mono",monospace; font-size:.75rem; background:var(--panel);
+        border:1.5px solid var(--line); border-bottom-width:3px; border-radius:6px; padding:1px 7px;
+      }
+      @media (pointer: coarse){ .controls-hint .kb-only{ display:none; } }
+
+      /* ---------- Side panels ---------- */
+      .panel{ background:var(--panel); border:1.5px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+      .panel h2{ margin:0 0 4px; font-size:1rem; font-weight:800; }
+      .panel .sub{ margin:0 0 12px; font-size:.82rem; color:var(--muted); font-weight:600; line-height:1.45; }
+      .mission-list{ list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+      .mission-list li{
+        display:flex; gap:10px; align-items:flex-start; background:var(--panel2);
+        border:1.5px solid var(--line); border-radius:12px; padding:9px 11px; font-size:.85rem;
+      }
+      .mission-list .st{ flex:none; width:24px; height:24px; border-radius:8px; display:grid; place-items:center; font-size:.8rem; font-weight:800; background:var(--chip); border:1.5px solid var(--line); margin-top:1px; }
+      .mission-list li.done{ opacity:.75; }
+      .mission-list li.done .st{ background:var(--green); color:#fff; border-color:var(--green-d); }
+      .mission-list .mt{ font-weight:700; line-height:1.35; }
+      .mission-list .mp{ font-size:.72rem; color:var(--muted); font-weight:700; }
+      .lb{ width:100%; border-collapse:collapse; font-size:.86rem; }
+      .lb td, .lb th{ padding:7px 6px; border-bottom:1px solid var(--line); text-align:left; }
+      .lb th{ font-size:.68rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); }
+      .lb td.num, .lb th.num{ text-align:right; font-variant-numeric:tabular-nums; }
+      .lb tr.me td{ font-weight:800; background:var(--panel2); }
+      .lb .sim{ font-size:.68rem; color:var(--muted); font-weight:700; }
+      .progress-track{ height:12px; background:var(--chip); border-radius:99px; overflow:hidden; border:1px solid var(--line); }
+      .progress-fill{ height:100%; background:var(--green); width:0%; transition:width .5s ease; }
+      .zone-map{ display:grid; gap:6px; font-size:.8rem; font-weight:700; }
+      .zone-map .z{ display:flex; justify-content:space-between; gap:8px; padding:8px 10px; border-radius:10px; background:var(--panel2); border:1.5px solid var(--line); }
+      .zone-map .z.active{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, var(--panel)); }
+      .zone-map .z.locked{ opacity:.55; }
+      .zone-map .tag{ font-size:.68rem; font-weight:800; padding:2px 8px; border-radius:99px; background:var(--chip); border:1px solid var(--line); white-space:nowrap; }
+      .zone-map .z.active .tag{ background:var(--accent); color:var(--accent-ink); border-color:#b97e10; }
+
+      /* ---------- Overlays ---------- */
+      .overlay{
+        position:fixed; inset:0; background:rgba(10,18,10,.62); display:none;
+        align-items:center; justify-content:center; padding:16px; z-index:50;
+      }
+      .overlay.open{ display:flex; }
+      .sheet{
+        background:var(--panel); color:var(--ink); border-radius:20px; width:100%; max-width:560px;
+        max-height:92dvh; overflow:auto; padding:22px; border:2px solid var(--line);
+        box-shadow:0 24px 60px rgba(0,0,0,.35);
+      }
+      .sheet h2{ margin:0 0 6px; font-size:1.35rem; font-weight:800; line-height:1.25; }
+      .sheet .sub{ color:var(--muted); font-weight:600; font-size:.9rem; line-height:1.5; margin:0 0 14px; }
+      .q-tag{
+        display:inline-block; font-size:.7rem; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+        background:var(--chip); border:1.5px solid var(--line); border-radius:99px; padding:4px 10px; margin-bottom:10px;
+      }
+      .q-tag.uraian{ background:color-mix(in srgb, var(--accent) 22%, var(--panel)); border-color:var(--accent); }
+      .q-text{ font-size:1.02rem; font-weight:700; line-height:1.55; margin:0 0 14px; }
+      .q-text code, .opt code{ font-family:"JetBrains Mono",monospace; font-size:.92em; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; }
+      .opts{ display:grid; gap:9px; }
+      .opt{
+        font:inherit; text-align:left; cursor:pointer; width:100%;
+        background:var(--panel2); border:2px solid var(--line); border-radius:14px;
+        padding:12px 14px; font-weight:700; font-size:.95rem; line-height:1.45; min-height:52px;
+        display:flex; gap:11px; align-items:flex-start;
+        touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+      }
+      .mission-list li.tap-open{ cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+      .mission-list li.tap-open:hover, .mission-list li.tap-open:active{ border-color:var(--green); }
+      .mission-list li.tap-open .go{ margin-left:auto; flex:none; font-weight:800; color:var(--green-d); font-size:.78rem; align-self:center; white-space:nowrap; }
+      .opt .letter{
+        flex:none; width:28px; height:28px; border-radius:9px; background:var(--panel);
+        border:1.5px solid var(--line); display:grid; place-items:center; font-weight:800; font-size:.85rem;
+      }
+      .opt:hover{ border-color:var(--green); }
+      .opt.correct{ border-color:var(--green); background:color-mix(in srgb, var(--green) 16%, var(--panel)); }
+      .opt.correct .letter{ background:var(--green); color:#fff; border-color:var(--green-d); }
+      .opt.wrong{ border-color:var(--red); background:color-mix(in srgb, var(--red) 13%, var(--panel)); }
+      .opt.wrong .letter{ background:var(--red); color:#fff; border-color:var(--red); }
+      .opt:disabled{ cursor:default; opacity:.92; }
+      .feedback{ display:none; margin-top:14px; border-radius:14px; padding:13px 15px; font-size:.9rem; line-height:1.55; font-weight:600; }
+      .feedback.show{ display:block; }
+      .feedback.good{ background:color-mix(in srgb, var(--green) 15%, var(--panel)); border:1.5px solid var(--green); }
+      .feedback.bad{ background:color-mix(in srgb, var(--red) 12%, var(--panel)); border:1.5px solid var(--red); }
+      .feedback b{ display:block; margin-bottom:3px; }
+      .sheet-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+      .sheet-actions .btn{ flex:1 1 auto; }
+
+      /* matching */
+      .match-rows{ display:grid; gap:10px; }
+      .match-row{ background:var(--panel2); border:1.5px solid var(--line); border-radius:12px; padding:11px 12px; }
+      .match-row .mq{ font-size:.88rem; font-weight:700; line-height:1.45; margin-bottom:8px; }
+      .match-row select{
+        font:inherit; width:100%; font-weight:700; padding:9px 10px; border-radius:10px;
+        border:2px solid var(--line); background:var(--panel); color:var(--ink); min-height:46px;
+      }
+      .match-row.ok{ border-color:var(--green); }
+      .match-row.no{ border-color:var(--red); }
+      .match-choices{ font-size:.8rem; color:var(--muted); font-weight:600; line-height:1.6; background:var(--panel2); border:1.5px dashed var(--line); border-radius:12px; padding:10px 12px; margin-bottom:12px; }
+
+      /* start form */
+      .field{ margin-bottom:13px; }
+      .field label{ display:block; font-size:.78rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+      .field input[type="text"], .field select{
+        font:inherit; width:100%; font-weight:700; padding:11px 12px; border-radius:12px;
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink); min-height:48px;
+      }
+      .color-row{ display:flex; gap:9px; flex-wrap:wrap; }
+      .color-pick{
+        width:46px; height:46px; border-radius:13px; cursor:pointer; border:3px solid transparent;
+        padding:0; min-height:46px;
+      }
+      .color-pick.sel{ border-color:var(--ink); transform:scale(1.06); }
+      .howto{ display:grid; gap:8px; margin:14px 0 4px; }
+      .howto div{ display:flex; gap:10px; font-size:.88rem; font-weight:600; line-height:1.45; align-items:flex-start; }
+      .howto .n{ flex:none; width:24px; height:24px; border-radius:8px; background:var(--green); color:#fff; display:grid; place-items:center; font-weight:800; font-size:.8rem; margin-top:1px; }
+
+      .win-stats{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:14px 0; }
+      .win-stats .ws{ background:var(--panel2); border:1.5px solid var(--line); border-radius:14px; padding:12px; text-align:center; }
+      .win-stats .ws .v{ font-size:1.4rem; font-weight:800; }
+      .win-stats .ws .l{ font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+      .toast{
+        position:fixed; left:50%; bottom:calc(22px + env(safe-area-inset-bottom, 0px));
+        /* Sembunyi digeser sebesar tinggi toast itu sendiri + jarak bawahnya,
+           supaya toast panjang (mis. ucapan selamat datang yang membungkus
+           4-5 baris di HP) hilang sepenuhnya di bawah layar — sebelumnya
+           hanya digeser 80px sehingga sisa atasnya tetap mengintip/nyangkut
+           di tepi bawah layar. */
+        transform:translateX(-50%) translateY(calc(100% + 44px));
+        opacity:0; visibility:hidden;
+        transition:transform .35s ease, opacity .3s ease, visibility 0s linear .35s;
+        background:#14250f; color:#eaffea; font-weight:800; font-size:.92rem; padding:13px 20px;
+        border-radius:14px; z-index:60; max-width:92vw; max-height:38dvh; overflow:hidden;
+        line-height:1.45; text-align:center;
+        box-shadow:0 14px 34px rgba(0,0,0,.3); border:1.5px solid #3f7a2e;
+        pointer-events:none;
+      }
+      .toast.show{
+        transform:translateX(-50%) translateY(0);
+        opacity:1; visibility:visible;
+        transition:transform .35s ease, opacity .3s ease;
+      }
+      /* Di HP (layar sentuh) joystick analog melayang di kiri bawah
+         setinggi ±144px — toast yang tampil diangkat ke atas joystick
+         agar tidak tertutup/menutupinya dan teksnya terbaca utuh. */
+      @media (pointer: coarse){
+        .toast{ bottom:calc(168px + env(safe-area-inset-bottom, 0px)); }
+      }
+      /* Gerbang kode akses portal soal */
+      .code-input{
+        font:inherit; width:100%; font-weight:800; font-size:1.6rem; letter-spacing:.5em; text-align:center;
+        padding:12px; border-radius:12px; border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        min-height:60px;
+      }
+      .code-input:focus{ border-color:var(--green); outline:none; }
+      .code-error{ display:none; margin:10px 0 0; color:var(--red); font-weight:700; font-size:.88rem; }
+      .code-error.show{ display:block; }
+      .foot-note{ margin-top:16px; font-size:.8rem; color:var(--muted); font-weight:600; line-height:1.55; }
+      @media (prefers-reduced-motion: reduce){
+        .progress-fill, .toast{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="layout">
+        <!-- Game stage (layar penuh) — SEMUA status & kontrol ada DI DALAM stage ini -->
+        <div class="stage-wrap">
+          <div class="stage">
+            <!-- HUD DI DALAM GAME: nama, nyawa, skor, fragmen, ulangi & layar penuh -->
+            <div class="hud" aria-label="Status permainan">
+              <div class="hud-card">
+                <div class="player-chip">
+                  <div class="avatar-swatch" id="hudAvatar" style="background:#e2452f"></div>
+                  <div>
+                    <div class="pname" id="hudName">Pemain</div>
+                    <div class="pclass" id="hudClass">Kelas 8 • Zona 1 — Lembah Data</div>
+                  </div>
+                </div>
+              </div>
+              <div class="hud-card">
+                <div>
+                  <div class="lab">Nyawa</div>
+                  <div class="hearts" id="hudHearts" aria-label="Nyawa tersisa">❤️❤️❤️</div>
+                </div>
+              </div>
+              <div class="hud-card">
+                <div>
+                  <div class="lab">Skor ASAS</div>
+                  <div class="val"><span id="hudScore">0</span><span style="color:#b9d1b5; font-size:.85rem;"> / <span id="hudMax">75</span></span></div>
+                </div>
+              </div>
+              <div class="hud-card hud-grow">
+                <div>
+                  <div class="lab">Fragmen Kunci — Portal di Zona Ini</div>
+                  <div class="keys-display" id="hudKeys" aria-label="Fragmen kunci terkumpul"></div>
+                </div>
+              </div>
+              <button class="btn" id="btnRestart" type="button">↺ Mulai Ulang dari Awal</button>
+              <button class="btn fs-btn" id="btnFullscreen" type="button" aria-label="Masuk atau keluar layar penuh">⛶ Layar Penuh</button>
+            </div>
+            <div id="game3d" role="img" aria-label="Dunia 3D Zona 1: Lembah Data bergaya blok. Gunakan joystick analog atau WASD untuk bergerak, seret layar untuk memutar kamera, cubit dua jari untuk zoom."></div>
+            <div class="stage-banner" id="stageBanner">🌿 <b>Zona 1 — Lembah Data</b> · Selesaikan <span id="bannerTotal">8</span> portal soal — satu kristal satu soal — untuk membuka gerbang zona ini.</div>
+            <div class="cam-btns" aria-label="Kontrol kamera">
+              <button type="button" id="camLeft" aria-label="Putar kamera ke kiri">⟲ Kamera</button>
+              <button type="button" id="camRight" aria-label="Putar kamera ke kanan">Kamera ⟳</button>
+            </div>
+            <nav class="game-menu" aria-label="Menu dalam game">
+              <button type="button" data-panel="panelRank">🏆 Peringkat</button>
+              <button type="button" data-panel="panelPeta">🗺️ Peta</button>
+              <button type="button" id="btnAdminOpen">✏️ Admin</button>
+              <button type="button" id="btnLogout">🚪 Keluar</button>
+            </nav>
+            <button class="interact-btn" id="btnInteract" type="button">⚡ Buka Portal</button>
+            <div class="joystick" id="joystick" role="application" aria-label="Joystick analog — dorong tuas untuk bergerak ke segala arah">
+              <div class="joy-knob" id="joyKnob"></div>
+            </div>
+            <p class="controls-hint">
+              <span class="kb-only">Gerak: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / panah &nbsp;•&nbsp; Kamera: seret &nbsp;•&nbsp; Buka portal: <kbd>E</kbd> / <kbd>Spasi</kbd> &nbsp;•&nbsp; </span>
+              Dekati kristal ungu sampai tombol Buka Portal muncul, lalu tekan tombol itu untuk membuka soalnya. Geser layar untuk memutar kamera, cubit dua jari untuk zoom.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL DALAM GAME: PERINGKAT -->
+    <div class="game-panel" id="panelRank" role="dialog" aria-modal="true" aria-label="Papan peringkat">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🏆 Papan Peringkat Kelas</h2>
+          <button class="panel-close" type="button" data-close aria-label="Tutup papan peringkat">✕</button>
+        </div>
+        <p class="sub">Skor kamu dihitung dari 40 soal kelasmu (maksimal 75). Selesaikan portal sebanyak-banyaknya untuk menaikkan skormu.</p>
+        <table class="lb" aria-label="Papan peringkat">
+          <thead><tr><th>#</th><th>Pemain</th><th class="num">Portal</th><th class="num">Skor</th></tr></thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PANEL DALAM GAME: PETA -->
+    <div class="game-panel" id="panelPeta" role="dialog" aria-modal="true" aria-label="Peta misi">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>🗺️ Peta Misi ASAS</h2>
+          <button class="panel-close" type="button" data-close aria-label="Tutup peta">✕</button>
+        </div>
+        <p class="sub">Petualanganmu: <b>5 zona</b>, <b>40 soal</b> ASAS kelasmu sendiri — 25 PG + 5 menjodohkan + 5 benar/salah + 5 uraian yang diubah jadi PG — total skor maksimal <b>75</b>. Zona berikutnya terbuka setelah gerbang zona sebelumnya ditembus; zona yang sudah terbuka bisa dimainkan lagi dari sini.</p>
+        <div class="zone-map" id="zoneMapList"></div>
+        <p class="foot-note">Urutan soal di setiap zona mengikuti urutan soal ASAS kelasmu. Zona 5 adalah markas Raja Bug — soal uraian bernilai 5 poin menanti di sana.</p>
+      </div>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div class="overlay open" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+      <div class="sheet">
+        <span class="q-tag">40 Soal per Kelas · 5 Zona · Kelas 7, 8, 9</span>
+        <h2 id="startTitle">Misi ASAS: Petualangan Informatika</h2>
+        <p class="sub">Kampus digital SMP Bhakti Pertiwi diserang Raja Bug! Pecahkan soal-soal ASAS Informatika di setiap portal — satu kristal berisi satu soal — lintasi 5 zona, kumpulkan fragmen kunci di setiap zona, dan kalahkan Raja Bug di Zona 5.</p>
+        <form id="startForm">
+          <div class="field">
+            <label for="inpName">Nama pemain</label>
+            <input type="text" id="inpName" placeholder="Tulis namamu…" maxlength="24" autocomplete="off" />
+          </div>
+          <div class="select-row">
+            <div class="field">
+              <label for="selGrade">Kelas</label>
+              <select id="selGrade">
+                <option value="7">Kelas 7</option>
+                <option value="8" selected>Kelas 8</option>
+                <option value="9">Kelas 9</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="selRombel">Rombel</label>
+              <select id="selRombel">
+                <option value="A">A</option>
+                <option value="B" selected>B</option>
+                <option value="C">C</option>
+              </select>
+            </div>
+          </div>
+          <p class="sub" style="margin:-4px 0 12px;">Setiap kelas memainkan 40 soal ASAS Informatika kelasnya sendiri (25 PG + 5 menjodohkan + 5 benar/salah + 5 uraian yang diubah jadi PG), total skor maksimal 75. Guru dapat mengganti isi soal lewat tombol Admin yang terkunci kode akses.</p>
+          <div class="field">
+            <label>Warna avatar</label>
+            <div class="color-row" id="colorRow"></div>
+          </div>
+          <div class="howto">
+            <div><span class="n">1</span><span>Jelajahi dunia blok 3D dengan joystick analog — geser layar untuk memutar kamera, cubit untuk zoom — lalu <b>dekati kristal portal</b> yang berkilau sampai tombol <b>Buka Portal</b> muncul, lalu tekan tombol itu untuk membuka soalnya. Soal hanya bisa dibuka dengan mendekat.</span></div>
+            <div><span class="n">2</span><span>Jawab soalnya. Benar = dapat fragmen kunci + skor ASAS. Salah = kehilangan 1 nyawa, dan kunci jawabannya tidak ditampilkan. Kalau 3 nyawa habis, semua misi dibersihkan dan permainan ulang dari awal. Lembar soal bisa ditutup dulu tanpa menjawab kalau mau mencari portal yang lebih mudah.</span></div>
+            <div><span class="n">3</span><span>Kumpulkan fragmen tiap zona, lalu masuk <b>gerbang</b> di pojok kanan atas peta untuk lanjut ke zona berikutnya — sampai Zona 5, markas <b>Raja Bug</b>. Peringkat dan peta ada di tombol menu dalam game.</span></div>
+          </div>
+          <p class="code-error" id="serverError" role="alert"></p>
+          <div class="sheet-actions">
+            <button class="btn primary" id="btnStart" type="submit" style="font-size:1.05rem;">▶ Mulai Petualangan</button>
+          </div>
+          <button class="admin-link" type="button" id="btnAdminFromStart">✏️ Panel Admin / Guru — ganti soal di sini</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ACCESS CODE GATE: PORTAL SOAL -->
+    <div class="overlay" id="codeOverlay" role="dialog" aria-modal="true" aria-labelledby="codeTitle">
+      <div class="sheet" style="max-width:420px; text-align:center;">
+        <button class="sheet-close" type="button" id="btnCodeX" aria-label="Tutup gerbang kode akses">✕</button>
+        <span class="q-tag">Khusus Guru / Admin</span>
+        <h2 id="codeTitle">🔒 Kode Akses Portal Soal</h2>
+        <p class="sub">Portal soal dikunci supaya siswa tidak bisa membukanya. Masukkan kode akses guru untuk membuka panel ganti soal.</p>
+        <form id="codeForm">
+          <input type="password" id="inpCode" class="code-input" autocomplete="off" placeholder="••••••" aria-label="Kode akses portal soal" />
+          <p class="code-error" id="codeError" role="alert"></p>
+          <div class="sheet-actions">
+            <button class="btn primary" type="submit">🔓 Buka Panel Soal</button>
+            <button class="btn" type="button" id="btnCodeCancel">Batal</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ADMIN EDITOR OVERLAY -->
+    <div class="overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+      <div class="sheet" style="max-width:680px;">
+        <button class="sheet-close" type="button" id="btnAdminX" aria-label="Tutup panel admin">✕</button>
+        <span class="q-tag">Panel Admin / Guru</span>
+        <h2 id="adminTitle">✏️ Ganti Soal Game</h2>
+        <p class="sub">Pilih dulu set soal kelas yang mau diganti. Satu kartu = satu soal = satu kristal portal di peta. Ubah nomor soal, jenis soal, teks, dan pilihan jawaban (satu pilihan per baris), lalu tekan <b>Simpan &amp; Terapkan</b> — perubahan tersimpan di server dan berlaku untuk semua siswa. <b>Penting:</b> jawaban benar &amp; pembahasan <b>tidak bisa dibaca</b> dari server (demi keamanan), jadi <b>isi ulang kunci jawaban dan pembahasan di setiap kartu sebelum menyimpan</b>, atau penyimpanan dibatalkan.</p>
+        <div class="field">
+          <label for="adminGradeSel">Set soal kelas</label>
+          <select id="adminGradeSel">
+            <option value="7">Kelas 7 — 40 soal</option>
+            <option value="8">Kelas 8 — 40 soal</option>
+            <option value="9">Kelas 9 — 40 soal</option>
+          </select>
+        </div>
+        <p class="sub" id="adminNote"></p>
+        <div id="adminList"></div>
+        <div class="sheet-actions">
+          <button class="btn" type="button" id="btnAddQuestion">＋ Tambah Soal</button>
+        </div>
+        <div class="sheet-actions">
+          <button class="btn primary" type="button" id="btnSaveQuestions">💾 Simpan &amp; Terapkan</button>
+          <button class="btn" type="button" id="btnAdminClose">Tutup Tanpa Simpan</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION OVERLAY -->
+    <div class="overlay" id="qOverlay" role="dialog" aria-modal="true" aria-labelledby="qText">
+      <div class="sheet" id="qSheet"><!-- diisi lewat JavaScript --></div>
+    </div>
+
+    <!-- WIN OVERLAY -->
+    <div class="overlay" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+      <div class="sheet">
+        <button class="sheet-close" type="button" id="btnWinX" aria-label="Tutup layar zona selesai">✕</button>
+        <span class="q-tag" id="winTag">Zona Selesai 🎉</span>
+        <h2 id="winTitle">Gerbang Terbuka!</h2>
+        <p class="sub" id="winText">Kamu menyelesaikan semua portal di Lembah Data.</p>
+        <div class="win-stats">
+          <div class="ws"><div class="v" id="winScore">0</div><div class="l">Skor ASAS / <span id="winMax">75</span></div></div>
+          <div class="ws"><div class="v" id="winCorrect">0/40</div><div class="l">Portal Tuntas</div></div>
+          <div class="ws"><div class="v" id="winRank">#–</div><div class="l">Peringkat Kelas</div></div>
+        </div>
+        <p class="sub" id="winSub"></p>
+        <div class="sheet-actions">
+          <button class="btn primary" id="btnNextZone" type="button" style="display:none;">▶ Lanjut ke Zona Berikutnya</button>
+          <button class="btn" id="btnPlayAgain" type="button">↺ Main Lagi dari Awal (Zona 1)</button>
+          <button class="btn" id="btnKeepWalking" type="button">Jalan-jalan Dulu di Peta</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div class="overlay" id="overOverlay" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+      <div class="sheet">
+        <span class="q-tag">Nyawa Habis 💔</span>
+        <h2 id="overTitle">Nyawa Habis — Ulang dari Awal!</h2>
+        <p class="sub">Kamu sudah 3 kali salah menjawab, jadi nyawamu habis. Semua misi yang sudah dikerjakan dibersihkan — skor kembali 0, semua portal belum selesai lagi, dan permainan dimulai dari Zona 1 dengan nyawa penuh.</p>
+        <div class="sheet-actions">
+          <button class="btn amber" id="btnRespawn" type="button">↺ Mulai Ulang dari Awal</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   MISI ASAS — PROTOTIPE ZONA 1: LEMBAH DATA
+   Soal asli ASAS Informatika Kelas 8 (Ganjil 2026/2027)
+   Skor mengikuti pedoman penskoran ASAS:
+   PG = 1 · Menjodohkan = 3 per pasangan · Benar/Salah = 2 · Uraian = 5
+   ============================================================ */
+
+/* ============================================================
+   MISI ASAS — PETUALANGAN INFORMATIKA (VERSI LINK, LENGKAP)
+   3 kelas x 40 soal ASAS asli (Ganjil 2026/2027, hasil revisi
+   29 Nov 2026) - 5 zona per kelas - 8 soal per zona.
+   Struktur per kelas mengikuti ASAS: 25 PG (skor 1) +
+   5 menjodohkan (skor 3, ditampilkan sebagai PG definisi) +
+   5 benar/salah (skor 2) + 5 uraian yang diubah jadi PG
+   (skor 5) = total skor maksimal 75. Satu kristal = satu soal,
+   soal tampil tanpa nomor.
+   ============================================================ */
+var ZONES = [
+  { name: "Lembah Data", icon: "🌿" },
+  { name: "Hutan Fungsi", icon: "🌲" },
+  { name: "Sungai Bilangan", icon: "🌊" },
+  { name: "Menara Struktur Data", icon: "🏰" },
+  { name: "Gerbang Raja Bug", icon: "👑" }
+];
+/* ============================================================
+   SOAL DARI FIREBASE RTDB — bank soal TIDAK ADA di file ini.
+   Soal dibaca dari questions/{grade} saat login (sekali baca),
+   TANPA kunci jawaban dan TANPA pembahasan: keduanya hanya ada
+   di node keys/{grade} yang tidak bisa dibaca siapa pun
+   (lihat firebase/database.rules.json). Bentuk tiap soal server:
+     { no, type: "pg"|"menjodohkan"|"bs"|"uraian",
+       zone, points, text, options[] }
+   qid deterministik: grade*100 + no (701-740, 801-840, 901-940).
+   Judul portal tidak disimpan di server — kristal selalu berlabel
+   "Portal Soal" tanpa nomor (lihat buildPortals3D).
+   ============================================================ */
+var activeGrade = "8";
+var QUESTIONS = []; /* diisi loadQuestions(grade) saat login */
+var MAX_SCORE = 75; /* dihitung ulang dari soal server setelah login */
+function computeMaxScore(){ return QUESTIONS.reduce(function(a, q){ return a + (q.score || 0); }, 0); }
+function typeLabelFor(type){
+  if (type === "menjodohkan") return "Menjodohkan";
+  if (type === "bs") return "Benar / Salah";
+  if (type === "uraian") return "Uraian \u2192 Pilihan Ganda";
+  return "Pilihan Ganda";
+}
+function mapServerQuestion(grade, qid, q){
+  return {
+    id: parseInt(qid, 10),
+    no: q.no,
+    zone: q.zone,
+    type: q.type,
+    uraian: q.type === "uraian",
+    typeLabel: typeLabelFor(q.type),
+    score: q.points,
+    text: q.text,
+    options: (q.options || []).slice()
+  };
+}
+/* qid deterministik grade*100+no — dipakai sebagai kunci progress.done */
+function qidForIndex(idx){
+  var q = QUESTIONS[idx];
+  return String(parseInt(activeGrade, 10) * 100 + q.no);
+}
+function qidForNo(no){ return String(parseInt(activeGrade, 10) * 100 + no); }
+function isDoneIndex(idx){ return !!state.done[qidForIndex(idx)]; }
+var currentZone = 1;
+var zoneQIdx = [];
+function zoneIndices(z){
+  var out = [];
+  QUESTIONS.forEach(function(q, i){ if (q.zone === z) out.push(i); });
+  return out;
+}
+function zoneComplete(z){
+  var ix = zoneIndices(z);
+  return ix.length > 0 && ix.every(function(i){ return isDoneIndex(i); });
+}
+
+/* ---------------- Peta (diperluas besar — muat ±30 pemain) ---------------- */
+var TILE = 40, COLS = 40, ROWS = 28;
+var WORLD_W = COLS * TILE, WORLD_H = ROWS * TILE; /* 1600 x 1120 piksel virtual — dipakai tabrakan & jarak */
+var SPAWN = { x: 1.6 * TILE, y: 25.2 * TILE };
+
+/* Rintangan: pohon, bangunan sekolah, kolam — {x,y,w,h} dalam satuan tile */
+var OBSTACLES = [
+  {x:0,y:0,w:40,h:1,kind:"fence"},
+  {x:0,y:27,w:40,h:1,kind:"fence"},
+  {x:0,y:0,w:1,h:28,kind:"fence"},
+  {x:39,y:0,w:1,h:28,kind:"fence"},
+  {x:2,y:2,w:1,h:1,kind:"tree"},{x:3,y:2,w:1,h:1,kind:"tree"},{x:11,y:4,w:1,h:1,kind:"tree"},
+  {x:30,y:4,w:1,h:1,kind:"tree"},{x:36,y:3,w:1,h:1,kind:"tree"},{x:8,y:10,w:1,h:1,kind:"tree"},
+  {x:14,y:8,w:1,h:1,kind:"tree"},{x:26,y:6,w:1,h:1,kind:"tree"},{x:22,y:10,w:1,h:1,kind:"tree"},
+  {x:18,y:15,w:1,h:1,kind:"tree"},{x:28,y:17,w:1,h:1,kind:"tree"},{x:12,y:20,w:1,h:1,kind:"tree"},
+  {x:6,y:21,w:1,h:1,kind:"tree"},{x:33,y:25,w:1,h:1,kind:"tree"},{x:24,y:24,w:1,h:1,kind:"tree"},
+  {x:20,y:26,w:1,h:1,kind:"tree"},{x:38,y:8,w:1,h:1,kind:"tree"},{x:36,y:17,w:1,h:1,kind:"tree"},
+  {x:2,y:5,w:3,h:2,kind:"building"},
+  {x:18,y:1,w:4,h:2,kind:"building"},
+  {x:30,y:21,w:3,h:2,kind:"building"},
+  {x:9,y:23,w:3,h:2,kind:"building"},
+  {x:33,y:11,w:3,h:2,kind:"pond"},
+  {x:5,y:16,w:3,h:2,kind:"pond"}
+];
+var GATE = {x:37, y:1, w:2, h:2}; /* Gerbang Akhir, pojok kanan atas */
+
+/* Kandidat posisi portal (tile) — tersebar di seluruh peta yang diperluas.
+   Portal dibuat sebanyak jumlah soal: satu kristal = satu soal. */
+var PORTAL_SPOTS = [
+  {x:6,  y:3},  {x:24, y:4},  {x:13, y:6},  {x:35, y:6},
+  {x:9,  y:9},  {x:20, y:8},  {x:30, y:9},  {x:4,  y:12},
+  {x:16, y:12}, {x:26, y:13}, {x:11, y:15}, {x:37, y:15},
+  {x:3,  y:20}, {x:18, y:18}, {x:24, y:20}, {x:36, y:22},
+  {x:7,  y:25}, {x:15, y:22}, {x:28, y:25}, {x:33, y:3}
+];
+var PORTAL_POS = [];
+function genPortalPositions(n, zone){
+  var startAt = (((zone || 1) - 1) * 3) % PORTAL_SPOTS.length;
+  var rotated = PORTAL_SPOTS.slice(startAt).concat(PORTAL_SPOTS.slice(0, startAt));
+  var pos = rotated.slice(0, Math.min(n, rotated.length));
+  var gx = 2, gy = 2;
+  while (pos.length < n){
+    var cand = { x: gx, y: gy };
+    var blocked = pos.some(function(p){ return p.x === cand.x && p.y === cand.y; }) ||
+      OBSTACLES.some(function(o){ return cand.x >= o.x && cand.x < o.x + o.w && cand.y >= o.y && cand.y < o.y + o.h; }) ||
+      (cand.x >= GATE.x - 1 && cand.y <= GATE.y + GATE.h);
+    if (!blocked) pos.push(cand);
+    gx += 3; if (gx > COLS - 3){ gx = 2; gy += 3; }
+    if (gy > ROWS - 3) break;
+  }
+  return pos;
+}
+function setupZonePortals(){
+  zoneQIdx = zoneIndices(currentZone);
+  PORTAL_POS = genPortalPositions(zoneQIdx.length, currentZone);
+}
+setupZonePortals();
+
+function rectsOverlap(a, b){
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function collides(px, py, size){
+  var box = {x: px, y: py, w: size, h: size};
+  for (var i = 0; i < OBSTACLES.length; i++){
+    var o = OBSTACLES[i];
+    var orect = {x: o.x * TILE, y: o.y * TILE, w: o.w * TILE, h: o.h * TILE};
+    if (rectsOverlap(box, orect)) return true;
+  }
+  /* Gerbang terkunci = dinding sampai semua portal selesai */
+  if (!state.gateOpen){
+    var g = {x: GATE.x * TILE, y: GATE.y * TILE, w: GATE.w * TILE, h: GATE.h * TILE};
+    if (rectsOverlap(box, g)) return true;
+  }
+  return false;
+}
+
+/* ---------------- State ---------------- */
+var AVATAR_COLORS = ["#e2452f", "#2563eb", "#f59e0b", "#16a34a", "#db2777", "#0ea5e9", "#7c3aed", "#111827"];
+var state = null;
+function freshState(name, kelas, color){
+  return {
+    started: false, won: false,
+    name: name || "Pemain", kelas: kelas || "8B", color: color,
+    px: SPAWN.x, py: SPAWN.y, size: 30, dir: "down", moving: false, walkFrame: 0,
+    hearts: 3, score: 0,
+    done: {}, /* peta qid -> true; sumber kebenaran ada di server (progress.done) */
+    earned: [],
+    attempts: {},
+    gateOpen: false, nearPortal: -1, nearGate: false, unlocked: 1, celebratedZone: 0,
+    activeQ: -1, locked: false, answering: false
+  };
+}
+state = freshState("Pemain", "8B", AVATAR_COLORS[0]);
+/* ============================================================
+   FIREBASE — Realtime Database + Anonymous Auth (standalone)
+   Satu-satunya backend game ini. Kontrak lengkap di
+   firebase/DESIGN.md; aturan di firebase/database.rules.json.
+   - sign-in anonim -> uid = playerId; roomId = grade+rombel.
+   - Soal dibaca sekali dari questions/{grade} (tanpa kunci).
+   - Jawab: tulis attempt dulu, tunggu commit, lalu tulis
+     progress cabang BENAR; bila DITOLAK (PERMISSION_DENIED)
+     berarti jawaban salah -> tulis cabang SALAH. Klien tidak
+     pernah tahu kunci; penolakan aturan adalah sinyal nilainya.
+   - Progress LENGKAP (12 field) setiap tulis; server adalah
+     sumber kebenaran (listener onValue pada progress sendiri).
+   - Naik zona = tulis tersendiri, JANGAN digabung dgn jawaban.
+   - Presence players/{room}/{uid}: kirim saat bergerak dengan
+     throttle ~500 ms + hanya bila berubah material; heartbeat
+     ts tiap 12 detik; pemain lain offline bila ts > ~30 detik.
+   ============================================================ */
+var FB = {
+  uid: null, roomId: null, grade: null, rombel: null,
+  progress: null,      /* snapshot progress server terakhir */
+  progressRef: null, progressListener: null,
+  playersRef: null, playersListenerRef: null,
+  presenceOn: false,
+  lastPosSent: 0, lastPosX: null, lastPosY: null, lastZoneSent: 0,
+  heartbeatTimer: null, playersTimer: null, rankTimer: null
+};
+var SESSION_KEY = "misiAsasSession";
+var otherAvatars = {}; /* uid -> {grp, name, color, x, y, ts, moved} */
+var roomRows = [];     /* baris papan peringkat kelas (dari server) */
+
+/* Akses aman ke global dari config.js (var di sana; bila config.js
+   gagal dimuat, typeof tetap aman dan fungsi ini mengembalikan null). */
+function fbAuth(){ try { return (typeof auth !== "undefined" && auth) ? auth : null; } catch (e) { return null; } }
+function fbDb(){ try { return (typeof db !== "undefined" && db) ? db : null; } catch (e) { return null; } }
+function isFirebaseReady(){
+  if (typeof firebase === "undefined") return false;
+  var c = null;
+  try { c = (typeof firebaseConfig !== "undefined") ? firebaseConfig : null; } catch (e) { return false; }
+  if (!c || !c.apiKey || !c.databaseURL) return false;
+  if (String(c.apiKey).indexOf("GANTI_") === 0) return false;
+  if (String(c.databaseURL).indexOf("GANTI_") === 0) return false;
+  return !!(fbAuth() && fbDb());
+}
+function showServerError(msg){
+  var el = document.getElementById("serverError");
+  if (!el) return;
+  if (msg){ el.textContent = msg; el.classList.add("show"); }
+  else { el.textContent = ""; el.classList.remove("show"); }
+}
+function userError(msg){ var e = new Error(msg); e.userMessage = msg; return e; }
+
+function ensureAnonAuth(){
+  var a = fbAuth();
+  if (!a) return Promise.reject(userError("Game belum terhubung ke server — hubungi guru."));
+  if (a.currentUser) return Promise.resolve(a.currentUser);
+  return a.signInAnonymously().then(function(cred){ return cred.user; }).catch(function(err){
+    if (err && (err.code === "auth/operation-not-allowed" || err.code === "auth/admin-restricted-operation"))
+      throw userError("Login anonim belum diaktifkan di server — hubungi guru.");
+    throw err;
+  });
+}
+
+function loadQuestions(grade){
+  var d = fbDb();
+  return d.ref("questions/" + grade).once("value").then(function(snap){
+    var val = snap.val() || {};
+    var list = Object.keys(val).map(function(qid){ return mapServerQuestion(grade, qid, val[qid]); });
+    list.sort(function(a, b){ return a.no - b.no; });
+    if (list.length !== 40) throw userError("Soal kelas " + grade + " belum lengkap di server (" + list.length + "/40) — hubungi guru.");
+    return list;
+  }).catch(function(err){
+    if (err && err.userMessage) throw err;
+    if (err && err.code === "PERMISSION_DENIED") throw userError("Tidak bisa membaca soal dari server — hubungi guru.");
+    throw err;
+  });
+}
+
+/* CREATE: done sengaja TIDAK dikirim saat kosong — aturan CREATE
+   mensyaratkan !hasChild('done'). */
+function buildCreateProgress(name, grade, rombel, color){
+  return { name: name, grade: grade, rombel: rombel, color: color,
+    score: 0, hearts: 3, zone: 1, doneCount: 0, lastQid: "0", lastChoice: -1, updatedAt: Date.now() };
+}
+/* Progress lengkap setiap tulis; done hanya disertakan bila tidak kosong
+   (aturan CREATE/RESET mensyaratkan !hasChild('done')). */
+function buildProgressWrite(base, changes){
+  var p = {
+    name: base.name, grade: base.grade, rombel: base.rombel, color: base.color,
+    score: changes.score !== undefined ? changes.score : base.score,
+    hearts: changes.hearts !== undefined ? changes.hearts : base.hearts,
+    zone: changes.zone !== undefined ? changes.zone : base.zone,
+    doneCount: changes.doneCount !== undefined ? changes.doneCount : base.doneCount,
+    lastQid: changes.lastQid !== undefined ? changes.lastQid : base.lastQid,
+    lastChoice: changes.lastChoice !== undefined ? changes.lastChoice : base.lastChoice,
+    updatedAt: Date.now()
+  };
+  var done = changes.done !== undefined ? changes.done : (base.done || {});
+  if (done && Object.keys(done).length > 0) p.done = done;
+  return p;
+}
+function rebuildEarned(){
+  return QUESTIONS.map(function(q, i){ return state.done[qidForIndex(i)] ? q.score : 0; });
+}
+/* Sinkronisasi dari server (sumber kebenaran). Zona peta lokal
+   (currentZone) TIDAK diubah di sini — peta hanya berpindah saat pemain
+   masuk gerbang (goToZone), supaya perayaan zona selesai tetap tampil. */
+function syncLocalFromServer(p){
+  if (!p) return;
+  FB.progress = p;
+  state.name = p.name;
+  state.kelas = p.grade + p.rombel;
+  state.color = p.color;
+  state.score = p.score;
+  state.hearts = p.hearts;
+  state.done = p.done ? Object.assign({}, p.done) : {};
+  state.earned = rebuildEarned();
+  state.unlocked = Math.max(state.unlocked || 1, p.zone || 1);
+  state.gateOpen = zoneComplete(currentZone);
+  renderHUD(); renderLeaderboard(); renderZoneMap(); updateBannerDefault();
+}
+/* Naik zona = tulis tersendiri: progress yang sama persis kecuali zone+1.
+   Mengembalikan Promise<boolean> (false bila belum memenuhi syarat /
+   ditolak server — zona tetap, dicoba lagi setelah jawaban benar berikut). */
+function zoneAdvanceNeeded(p){
+  if (!p) return false;
+  var z = p.zone;
+  if (!z || z >= 5) return false;
+  if ((p.doneCount || 0) < 8 * z) return false;
+  var done = p.done || {};
+  for (var n = (z - 1) * 8 + 1; n <= z * 8; n++){
+    if (!done[String(parseInt(p.grade, 10) * 100 + n)]) return false;
+  }
+  return true;
+}
+function tryZoneAdvanceFrom(p){
+  if (!FB.progressRef || !zoneAdvanceNeeded(p)) return Promise.resolve(false);
+  var adv = buildProgressWrite(p, { zone: p.zone + 1 });
+  return FB.progressRef.set(adv).then(function(){ return true; }).catch(function(){ return false; });
+}
+function tryZoneAdvance(){ return tryZoneAdvanceFrom(FB.progress); }
+
+/* ---------------- Presence + posisi ---------------- */
+function writePresence(){
+  if (!FB.playersRef || !FB.uid) return;
+  FB.playersRef.set({
+    name: state.name, color: state.color,
+    x: Math.round(state.px), y: Math.round(state.py),
+    zone: currentZone, ts: Date.now()
+  }).catch(function(){ /* gagal kirim posisi: abaikan, heartbeat mencoba lagi */ });
+}
+/* Dipanggil tiap frame dari loop(); kirim hanya bila >=500 ms sejak kirim
+   terakhir DAN posisi berubah material (>=6 px) atau zona berubah. */
+function maybeSendPosition(){
+  if (!FB.presenceOn || !state.started) return;
+  var now = Date.now();
+  if (now - FB.lastPosSent < 500) return;
+  var dx = FB.lastPosX == null ? 999 : Math.abs(state.px - FB.lastPosX);
+  var dy = FB.lastPosY == null ? 999 : Math.abs(state.py - FB.lastPosY);
+  if (dx < 6 && dy < 6 && currentZone === FB.lastZoneSent) return;
+  FB.lastPosSent = now; FB.lastPosX = state.px; FB.lastPosY = state.py; FB.lastZoneSent = currentZone;
+  writePresence();
+}
+function startPresence(){
+  FB.presenceOn = true;
+  try { FB.playersRef.onDisconnect().remove(); } catch (e) {}
+  writePresence();
+  /* Catat posisi awal sebagai "sudah terkirim" supaya maybeSendPosition()
+     tidak langsung mengirim duplikat tepat setelah login (lastPosX null
+     membuat hitungan jarak pertama selalu 999). */
+  FB.lastPosSent = Date.now(); FB.lastPosX = state.px; FB.lastPosY = state.py; FB.lastZoneSent = currentZone;
+  if (FB.heartbeatTimer) clearInterval(FB.heartbeatTimer);
+  FB.heartbeatTimer = setInterval(function(){
+    if (!FB.presenceOn || !FB.playersRef) return;
+    if (Date.now() - FB.lastPosSent < 12000) return; /* baru saja kirim posisi */
+    FB.playersRef.update({ ts: Date.now() }).catch(function(){});
+  }, 12000);
+  if (FB.playersTimer) clearInterval(FB.playersTimer);
+  FB.playersTimer = setInterval(function(){ sweepOtherAvatars(); }, 5000);
+}
+function stopPresence(){
+  FB.presenceOn = false;
+  if (FB.heartbeatTimer){ clearInterval(FB.heartbeatTimer); FB.heartbeatTimer = null; }
+  if (FB.playersTimer){ clearInterval(FB.playersTimer); FB.playersTimer = null; }
+  if (FB.playersRef){
+    try { FB.playersRef.onDisconnect().cancel(); } catch (e) {}
+    FB.playersRef.remove().catch(function(){});
+    FB.playersRef = null;
+  }
+}
+/* ---------------- Avatar pemain lain ---------------- */
+function removeOtherAvatar(uid){
+  var rec = otherAvatars[uid];
+  if (!rec) return;
+  if (three) three.scene.remove(rec.grp);
+  delete otherAvatars[uid];
+}
+function clearOtherAvatars(){
+  Object.keys(otherAvatars).forEach(function(uid){ removeOtherAvatar(uid); });
+}
+function sweepOtherAvatars(){
+  var now = Date.now();
+  Object.keys(otherAvatars).forEach(function(uid){
+    if (now - otherAvatars[uid].ts > 30000) removeOtherAvatar(uid);
+  });
+}
+function onPlayersSnapshot(snap){
+  var val = snap.val() || {};
+  var now = Date.now();
+  Object.keys(val).forEach(function(uid){
+    if (uid === FB.uid) return;
+    var p = val[uid];
+    if (!p || typeof p.ts !== "number" || now - p.ts > 30000){ removeOtherAvatar(uid); return; }
+    if (!three) return;
+    var rec = otherAvatars[uid];
+    if (!rec){
+      var grp = makeAvatar3D(p.color || "#888888", p.name || "Pemain", false);
+      three.scene.add(grp);
+      otherAvatars[uid] = { grp: grp, name: p.name, color: p.color, x: p.x, y: p.y, ts: p.ts, moved: false };
+    } else {
+      if (rec.name !== p.name || rec.color !== p.color){
+        three.scene.remove(rec.grp);
+        rec.grp = makeAvatar3D(p.color || "#888888", p.name || "Pemain", false);
+        three.scene.add(rec.grp);
+        rec.name = p.name; rec.color = p.color;
+      }
+      rec.moved = (rec.x !== p.x || rec.y !== p.y);
+      rec.x = p.x; rec.y = p.y; rec.ts = p.ts;
+    }
+  });
+  Object.keys(otherAvatars).forEach(function(uid){ if (!val[uid]) removeOtherAvatar(uid); });
+}
+function attachPlayersListener(){
+  var d = fbDb();
+  if (!d || !FB.roomId) return;
+  if (FB.playersListenerRef) FB.playersListenerRef.off("value", onPlayersSnapshot);
+  FB.playersListenerRef = d.ref("players/" + FB.roomId);
+  FB.playersListenerRef.on("value", onPlayersSnapshot);
+}
+/* ---------------- Papan peringkat ---------------- */
+function refreshLeaderboard(){
+  var d = fbDb();
+  if (!d || !FB.roomId || !FB.uid) return;
+  d.ref("progress/" + FB.roomId).once("value").then(function(snap){
+    var val = snap.val() || {};
+    roomRows = Object.keys(val).map(function(uid){
+      var p = val[uid] || {};
+      return { uid: uid, name: p.name || "Pemain", kelas: (p.grade || "") + (p.rombel || ""),
+        portals: p.doneCount || 0, score: p.score || 0, me: uid === FB.uid };
+    }).sort(function(a, b){ return (b.score - a.score) || (b.portals - a.portals); });
+    renderLeaderboard();
+  }).catch(function(){ /* biarkan baris lama tampil */ });
+}
+function startRankTimer(){
+  stopRankTimer();
+  FB.rankTimer = setInterval(function(){ refreshLeaderboard(); }, 15000);
+}
+function stopRankTimer(){
+  if (FB.rankTimer){ clearInterval(FB.rankTimer); FB.rankTimer = null; }
+}
+/* ---------------- Login / sesi permainan ---------------- */
+function startGameSession(name, grade, rombel, color){
+  var d = fbDb();
+  var roomId = grade + rombel;
+  return ensureAnonAuth().then(function(user){
+    FB.uid = user.uid;
+    FB.grade = grade; FB.rombel = rombel; FB.roomId = roomId;
+    activeGrade = grade;
+    /* 1) soal kelas ini — sekali baca, tanpa kunci */
+    return loadQuestions(grade).then(function(list){
+      QUESTIONS = list;
+      MAX_SCORE = computeMaxScore();
+      /* 2) presence + onDisconnect */
+      FB.playersRef = d.ref("players/" + roomId + "/" + FB.uid);
+      /* 3) progress sendiri: baca, lalu CREATE lengkap bila belum ada */
+      FB.progressRef = d.ref("progress/" + roomId + "/" + FB.uid);
+      return FB.progressRef.once("value").then(function(snap){
+        var p = snap.val();
+        if (!p){
+          p = buildCreateProgress(name, grade, rombel, color);
+          return FB.progressRef.set(p).then(function(){ return p; });
+        }
+        return p;
+      });
+    }).then(function(p){
+      /* Identitas di server TIDAK BOLEH berubah setelah dibuat — bila nama /
+         warna yang diketik berbeda dari yang tersimpan, pakai yang tersimpan. */
+      var isNew = (p.lastQid === "0" && p.doneCount === 0 && p.score === 0);
+      var nameChanged = (p.name !== name);
+      currentZone = p.zone || 1;
+      state = freshState(p.name, p.grade + p.rombel, p.color);
+      state.started = true;
+      state.score = p.score; state.hearts = p.hearts;
+      state.done = p.done ? Object.assign({}, p.done) : {};
+      state.earned = rebuildEarned();
+      state.unlocked = Math.max(1, p.zone || 1);
+      state.gateOpen = zoneComplete(currentZone);
+      FB.progress = p;
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ name: p.name, grade: p.grade, rombel: p.rombel, color: p.color })); } catch (e) {}
+      /* listener progres — server adalah sumber kebenaran */
+      if (FB.progressListener) FB.progressRef.off("value", FB.progressListener);
+      FB.progressListener = function(snap){ var v = snap.val(); if (v) syncLocalFromServer(v); };
+      FB.progressRef.on("value", FB.progressListener);
+      attachPlayersListener();
+      startPresence();
+      setupZonePortals();
+      rebuildPortals3D();
+      document.getElementById("startOverlay").classList.remove("open");
+      updateBannerDefault();
+      renderHUD(); renderLeaderboard(); renderZoneMap();
+      refreshLeaderboard();
+      /* naik zona bila sudah memenuhi syarat saat load (tulis tersendiri) */
+      tryZoneAdvance();
+      if (p.hearts <= 0){
+        document.getElementById("overOverlay").classList.add("open");
+        showToast("💔 Nyawamu habis di sesi sebelumnya — tekan Mulai Ulang dari Awal untuk bermain lagi.");
+      } else if (!isNew){
+        showToast("👋 Selamat datang kembali, " + p.name + "! Progresmu dilanjutkan — Zona " + currentZone + ", skor " + p.score + "/" + MAX_SCORE + "." + (nameChanged ? " (Nama yang tersimpan dipakai karena progres tidak bisa ganti nama.)" : ""));
+      } else {
+        showToast("🎮 Selamat datang, " + p.name + "! Zona 1 — Lembah Data: dekati kristal ungu untuk membuka portal soal. Selesaikan 5 zona (" + QUESTIONS.length + " soal kelasmu) untuk mengalahkan Raja Bug!");
+      }
+      /* Masuk layar penuh otomatis saat mulai (gestur klik siswa) — bila browser menolak, game tetap mengisi jendela */
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          var fp = document.documentElement.requestFullscreen();
+          if (fp && fp.catch) fp.catch(function(){});
+        }
+      } catch (err) {}
+    });
+  });
+}
+
+
+/* ================= DUNIA 3D (Three.js) — dunia blok ala Roblox =================
+   Logika permainan (posisi, tabrakan, jarak portal) tetap memakai koordinat
+   piksel virtual 1600x1120; bagian ini hanya menggambarnya sebagai dunia 3D. */
+var TW = 2; /* 1 tile = 2 satuan dunia 3D */
+function wX(px){ return ((px + 15) / TILE - COLS / 2) * TW; }
+function wZ(py){ return ((py + 15) / TILE - ROWS / 2) * TW; }
+function tileCX(tx, w){ return (tx + w / 2 - COLS / 2) * TW; }
+function tileCZ(ty, h){ return (ty + h / 2 - ROWS / 2) * TW; }
+
+var three = null;
+var tick = 0;
+var camYaw = 0, camPitch = 0.92, camDist = 17;
+
+function makeLabelSprite(text, bg, fg, scale){
+  var c = document.createElement("canvas"); c.width = 512; c.height = 112;
+  var g = c.getContext("2d");
+  g.fillStyle = bg;
+  g.beginPath();
+  var r = 34, w = c.width, h = c.height;
+  g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, r); g.arcTo(0, h, 0, 0, r); g.arcTo(0, 0, w, 0, r);
+  g.closePath(); g.fill();
+  var fs = text.length > 16 ? Math.max(26, Math.floor(52 * 16 / text.length)) : 52;
+  g.font = "800 " + fs + "px 'Plus Jakarta Sans', sans-serif";
+  g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = fg;
+  g.fillText(text, w / 2, h / 2 + 3);
+  var tex = new THREE.CanvasTexture(c);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.scale.set(3.4 * (scale || 1), 0.75 * (scale || 1), 1);
+  return sp;
+}
+function makeEmojiSprite(emoji, scale){
+  var c = document.createElement("canvas"); c.width = 160; c.height = 160;
+  var g = c.getContext("2d");
+  g.font = "120px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(emoji, 80, 88);
+  var tex = new THREE.CanvasTexture(c);
+  var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  sp.scale.set(1.5 * (scale || 1), 1.5 * (scale || 1), 1);
+  return sp;
+}
+function makeFaceTexture(){
+  var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+  var g = c.getContext("2d");
+  g.fillStyle = "#f5cd30"; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = "#191919";
+  g.beginPath(); g.ellipse(84, 104, 15, 24, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(172, 104, 15, 24, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = "#191919"; g.lineWidth = 13; g.lineCap = "round";
+  g.beginPath(); g.arc(128, 148, 52, Math.PI * 0.18, Math.PI * 0.82); g.stroke();
+  return new THREE.CanvasTexture(c);
+}
+function makeGroundTexture(){
+  var cell = 64, c = document.createElement("canvas");
+  c.width = cell * COLS; c.height = cell * ROWS;
+  var g = c.getContext("2d");
+  for (var gy = 0; gy < ROWS; gy++){
+    for (var gx = 0; gx < COLS; gx++){
+      g.fillStyle = (gx + gy) % 2 === 0 ? "#7cc463" : "#73b959";
+      g.fillRect(gx * cell, gy * cell, cell, cell);
+      /* stud bulat khas baseplate blok */
+      g.fillStyle = "rgba(0,0,0,.16)";
+      g.beginPath(); g.arc(gx * cell + cell / 2, gy * cell + cell / 2 + 3, 15, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "rgba(255,255,255,.20)";
+      g.beginPath(); g.arc(gx * cell + cell / 2, gy * cell + cell / 2, 15, 0, Math.PI * 2); g.fill();
+    }
+  }
+  var tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  return tex;
+}
+function box(w, h, d, color, x, y, z, opts){
+  opts = opts || {};
+  var mat = new THREE.MeshStandardMaterial({ color: color, roughness: opts.rough != null ? opts.rough : 0.85, metalness: 0.02 });
+  if (opts.emissive != null){ mat.emissive = new THREE.Color(opts.emissive); mat.emissiveIntensity = opts.emissiveI || 0.6; }
+  if (opts.transparent){ mat.transparent = true; mat.opacity = opts.opacity != null ? opts.opacity : 0.5; }
+  var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = !opts.noShadow; m.receiveShadow = true;
+  return m;
+}
+
+/* Avatar blok ala Roblox: kepala kuning berwajah senyum, badan warna pemain,
+   lengan dan kaki balok yang mengayun saat berjalan. */
+function makeAvatar3D(colorHex, name, isMe){
+  var grp = new THREE.Group();
+  var body = new THREE.Group(); grp.add(body);
+  var color = new THREE.Color(colorHex);
+  var legMat = new THREE.MeshStandardMaterial({ color: 0x8fbf3f, roughness: 0.9 }); /* celana hijau kekuningan klasik */
+  var legGeo = new THREE.BoxGeometry(0.46, 0.85, 0.5);
+  var legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.26, 0.425, 0);
+  var legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.26, 0.425, 0);
+  var armMat = new THREE.MeshStandardMaterial({ color: 0xf5cd30, roughness: 0.85 });
+  var armGeo = new THREE.BoxGeometry(0.38, 0.95, 0.46);
+  /* pivot lengan/kaki di ujung atas supaya mengayun dari bahu/pinggul */
+  function pivot(mesh, px, py, pz){
+    var p = new THREE.Group(); p.position.set(px, py, pz);
+    mesh.position.set(0, mesh.position.y - py, 0);
+    p.add(mesh); body.add(p); return p;
+  }
+  var legLP = pivot(legL, -0.26, 0.85, 0), legRP = pivot(legR, 0.26, 0.85, 0);
+  var armL2 = new THREE.Mesh(armGeo, armMat); armL2.position.set(-0.76, 1.32, 0);
+  var armR2 = new THREE.Mesh(armGeo, armMat); armR2.position.set(0.76, 1.32, 0);
+  var armLP = pivot(armL2, -0.76, 1.8, 0), armRP = pivot(armR2, 0.76, 1.8, 0);
+  var torso = box(1.14, 0.95, 0.55, color.getHex(), 0, 1.32, 0);
+  body.add(torso);
+  var faceTex = makeFaceTexture();
+  var headSide = new THREE.MeshStandardMaterial({ color: 0xf5cd30, roughness: 0.8 });
+  var headFront = new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.8 });
+  var head = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.82, 0.82),
+    [headSide, headSide, headSide, headSide, headFront, headSide]);
+  head.position.set(0, 2.22, 0); head.castShadow = true;
+  body.add(head);
+  grp.traverse(function(o){ if (o.isMesh){ o.castShadow = true; o.receiveShadow = true; } });
+  var label = makeLabelSprite(isMe ? name + " (Kamu)" : name, isMe ? "rgba(16,34,12,.92)" : "rgba(25,25,25,.68)", "#ffffff", isMe ? 1.05 : 0.9);
+  label.position.set(0, 3.05, 0);
+  grp.add(label);
+  grp.userData = { body: body, legL: legLP, legR: legRP, armL: armLP, armR: armRP };
+  return grp;
+}
+
+/* Bangun (atau bangun ulang) semua kristal portal dari PORTAL_POS + QUESTIONS.
+   Label kristal memakai judul portal — tanpa nomor soal. */
+function buildPortals3D(scene){
+  var portals = [];
+  PORTAL_POS.forEach(function(p, idx){
+    var qi = zoneQIdx[idx];
+    var grp = new THREE.Group();
+    var px = tileCX(p.x, 1), pz = tileCZ(p.y, 1);
+    var ped = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.35, 8),
+      new THREE.MeshStandardMaterial({ color: 0x4a4a55, roughness: 0.9 }));
+    ped.position.y = 0.18; ped.castShadow = true; ped.receiveShadow = true;
+    grp.add(ped);
+    var crysMat = new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7c3aed, emissiveIntensity: 0.85, roughness: 0.25 });
+    var crys = new THREE.Mesh(new THREE.OctahedronGeometry(0.78), crysMat);
+    crys.position.y = 1.55; crys.castShadow = true;
+    grp.add(crys);
+    var ringMat = new THREE.MeshStandardMaterial({ color: 0xffd76a, emissive: 0xe8a020, emissiveIntensity: 0.7, roughness: 0.35 });
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.07, 10, 36), ringMat);
+    ring.rotation.x = Math.PI / 2; ring.position.y = 0.45;
+    grp.add(ring);
+    var labelText = "Portal Soal";
+    var num = makeLabelSprite(labelText, "rgba(46,16,80,.88)", "#e9d5ff", 0.72);
+    num.position.y = 3.0;
+    grp.add(num);
+    grp.position.set(px, 0, pz);
+    scene.add(grp);
+    portals.push({ grp: grp, crys: crys, crysMat: crysMat, ring: ring, qi: qi });
+  });
+  return portals;
+}
+function rebuildPortals3D(){
+  if (!three) return;
+  three.portals.forEach(function(pt){ three.scene.remove(pt.grp); });
+  three.portals = buildPortals3D(three.scene);
+}
+
+function init3D(){
+  var container = document.getElementById("game3d");
+  if (typeof THREE === "undefined"){
+    container.innerHTML = '<p style="padding:22px; font-weight:700; color:#20301c;">Mesin 3D tidak termuat — periksa koneksi internet lalu muat ulang halaman.</p>';
+    return;
+  }
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  container.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x87ceeb);
+  scene.fog = new THREE.Fog(0x87ceeb, 80, 180);
+
+  var camera = new THREE.PerspectiveCamera(55, 10 / 7, 0.1, 300);
+
+  scene.add(new THREE.HemisphereLight(0xcfeeff, 0x5d8a48, 0.85));
+  var sun = new THREE.DirectionalLight(0xfff3d6, 1.05);
+  sun.position.set(26, 42, 18);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -52; sun.shadow.camera.right = 52;
+  sun.shadow.camera.top = 52; sun.shadow.camera.bottom = -52;
+  sun.shadow.camera.far = 140;
+  scene.add(sun);
+
+  /* tanah baseplate ber-stud */
+  var ground = new THREE.Mesh(
+    new THREE.BoxGeometry(COLS * TW, 0.5, ROWS * TW),
+    new THREE.MeshStandardMaterial({ map: makeGroundTexture(), roughness: 0.95 })
+  );
+  ground.position.y = -0.25;
+  ground.receiveShadow = true;
+  scene.add(ground);
+  /* alas luar di sekeliling peta */
+  var outer = box(COLS * TW + 30, 0.3, ROWS * TW + 30, 0x69a84f, 0, -0.45, 0, { noShadow: true });
+  outer.castShadow = false;
+  scene.add(outer);
+
+  /* jalan setapak */
+  function road(x, z, w, d){
+    var r = box(w, 0.06, d, 0xd9c08a, x, 0.03, z, { noShadow: true });
+    r.castShadow = false; scene.add(r);
+  }
+  road(0, tileCZ(7, 1), COLS * TW, TW);
+  road(0, tileCZ(13, 1), COLS * TW, TW);
+  road(0, tileCZ(20, 1), COLS * TW, TW);
+  road(tileCX(10, 1), 0, TW, ROWS * TW);
+  road(tileCX(20, 1), 0, TW, ROWS * TW);
+  road(tileCX(30, 1), 0, TW, ROWS * TW);
+
+  /* awan balok */
+  var cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+  [[-16, -12], [10, -18], [20, 6], [-24, 10], [2, 16], [-34, -4], [32, -16], [-8, 24], [36, 18], [14, -26]].forEach(function(cp){
+    var cl = new THREE.Group();
+    [[0, 0, 0, 7, 1.6, 4], [3.4, -0.2, 0.5, 5, 1.3, 3.4], [-3.6, -0.15, -0.4, 4.6, 1.2, 3]].forEach(function(b){
+      var m = new THREE.Mesh(new THREE.BoxGeometry(b[3], b[4], b[5]), cloudMat);
+      m.position.set(b[0], b[1], b[2]); cl.add(m);
+    });
+    cl.position.set(cp[0], 13 + Math.random() * 3, cp[1]);
+    scene.add(cl);
+  });
+
+  /* rintangan */
+  OBSTACLES.forEach(function(o){
+    var cx = tileCX(o.x, o.w), cz = tileCZ(o.y, o.h);
+    if (o.kind === "fence"){
+      var isH = o.w > o.h;
+      var f = box(o.w * TW, 1.05, o.h * TW, 0x8a6844, cx, 0.52, cz);
+      scene.add(f);
+      var cap = box(isH ? o.w * TW : 0.5, 0.22, isH ? 0.5 : o.h * TW, 0xa37c50, cx, 1.12, cz);
+      scene.add(cap);
+    } else if (o.kind === "tree"){
+      scene.add(box(0.55, 1.3, 0.55, 0x7a5230, cx, 0.65, cz));
+      scene.add(box(2.1, 1.7, 2.1, 0x2e7d32, cx, 2.1, cz));
+      scene.add(box(1.5, 1.1, 1.5, 0x43a047, cx, 3.2, cz));
+    } else if (o.kind === "building"){
+      var bw = o.w * TW, bd = o.h * TW;
+      scene.add(box(bw, 3.1, bd, 0xe8e2d4, cx, 1.55, cz));
+      var roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(bw, bd) * 0.72, 1.5, 4),
+        new THREE.MeshStandardMaterial({ color: 0xb3402e, roughness: 0.9 }));
+      roof.position.set(cx, 3.85, cz); roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true; scene.add(roof);
+      scene.add(box(0.9, 1.7, 0.15, 0x5d4037, cx, 0.85, cz + bd / 2 + 0.05));
+      scene.add(box(1.1, 1.0, 0.12, 0x7fb3d5, cx - bw / 4, 1.9, cz + bd / 2 + 0.05));
+      scene.add(box(1.1, 1.0, 0.12, 0x7fb3d5, cx + bw / 4, 1.9, cz + bd / 2 + 0.05));
+      if (o.w >= 4){
+        var sign = makeLabelSprite("SMP BHAKTI PERTIWI", "rgba(28,42,30,.92)", "#ffd76a", 1.15);
+        sign.position.set(cx, 3.1, cz + bd / 2 + 0.6);
+        scene.add(sign);
+      }
+    } else if (o.kind === "pond"){
+      scene.add(box(o.w * TW, 0.22, o.h * TW, 0x3a97bd, cx, 0.08, cz));
+      var water = box(o.w * TW - 0.3, 0.14, o.h * TW - 0.3, 0x4db6d9, cx, 0.2, cz, { rough: 0.25 });
+      water.castShadow = false; scene.add(water);
+    }
+  });
+
+  /* Gerbang Akhir */
+  var gateGrp = new THREE.Group();
+  var gx = tileCX(GATE.x, GATE.w), gz = tileCZ(GATE.y, GATE.h);
+  gateGrp.add(box(0.7, 4.4, 0.7, 0x5b4a68, gx - GATE.w * TW / 2 + 0.35, 2.2, gz));
+  gateGrp.add(box(0.7, 4.4, 0.7, 0x5b4a68, gx + GATE.w * TW / 2 - 0.35, 2.2, gz));
+  gateGrp.add(box(GATE.w * TW + 0.6, 0.8, 0.9, 0x6e5f80, gx, 4.6, gz));
+  var doorMat = new THREE.MeshStandardMaterial({ color: 0x2e2440, transparent: true, opacity: 0.62, roughness: 0.4 });
+  var door = new THREE.Mesh(new THREE.BoxGeometry(GATE.w * TW - 0.7, 4.1, 0.18), doorMat);
+  door.position.set(gx, 2.05, gz);
+  gateGrp.add(door);
+  var gateSign = makeLabelSprite("GERBANG AKHIR", "rgba(28,22,44,.92)", "#ffd76a", 1.0);
+  gateSign.position.set(gx, 5.5, gz);
+  gateGrp.add(gateSign);
+  var lockIcon = makeEmojiSprite("🔒", 1.1); lockIcon.position.set(gx, 2.2, gz); gateGrp.add(lockIcon);
+  var crownIcon = makeEmojiSprite("👑", 1.1); crownIcon.position.set(gx, 2.2, gz); crownIcon.visible = false; gateGrp.add(crownIcon);
+  scene.add(gateGrp);
+
+  /* portal kristal — satu kristal per soal, dibangun oleh buildPortals3D
+     supaya jumlahnya selalu mengikuti jumlah soal (termasuk editan admin) */
+  var portals = buildPortals3D(scene);
+
+  /* titik awal */
+  var flag = makeEmojiSprite("🏁", 1.2);
+  flag.position.set(wX(SPAWN.x), 2.6, wZ(SPAWN.y));
+  scene.add(flag);
+  scene.add(box(0.14, 2.4, 0.14, 0x666666, wX(SPAWN.x), 1.2, wZ(SPAWN.y)));
+
+  /* avatar pemain */
+  var player = makeAvatar3D(state.color, state.name, true);
+  scene.add(player);
+
+  three = { scene: scene, camera: camera, renderer: renderer, container: container,
+            player: player, portals: portals,
+            doorMat: doorMat, lockIcon: lockIcon, crownIcon: crownIcon, camPos: null };
+
+  /* Kontrol kamera fleksibel: seret SATU jari/mouse di mana saja pada
+     layar untuk memutar tampilan (kiri-kanan memutar, atas-bawah mengatur
+     sudut), CUBIT dua jari untuk zoom, roda mouse juga untuk zoom.
+     Mengetuk kristal TIDAK membuka soal — soal hanya bisa dibuka dengan
+     mendekatkan karakter ke kristal sampai tombol Buka Portal muncul. */
+  var camPointers = new Map();
+  var pinchDist = 0;
+  var el = renderer.domElement;
+  el.addEventListener("pointerdown", function(e){
+    camPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    if (camPointers.size === 2){
+      var pts = Array.from(camPointers.values());
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+  });
+  el.addEventListener("pointermove", function(e){
+    if (!camPointers.has(e.pointerId)) return;
+    var prev = camPointers.get(e.pointerId);
+    camPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (camPointers.size === 1){
+      camYaw -= (e.clientX - prev.x) * 0.006;
+      camPitch = Math.max(0.25, Math.min(1.25, camPitch + (e.clientY - prev.y) * 0.004));
+    } else if (camPointers.size === 2){
+      var pts = Array.from(camPointers.values());
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0) camDist = Math.max(10, Math.min(46, camDist - (d - pinchDist) * 0.06));
+      pinchDist = d;
+    }
+  });
+  function endCamPointer(e){
+    camPointers.delete(e.pointerId);
+    if (camPointers.size < 2) pinchDist = 0;
+  }
+  el.addEventListener("pointerup", endCamPointer);
+  el.addEventListener("pointercancel", endCamPointer);
+  el.addEventListener("wheel", function(e){ e.preventDefault(); camDist = Math.max(10, Math.min(46, camDist + e.deltaY * 0.02)); }, { passive: false });
+
+  document.getElementById("camLeft").addEventListener("click", function(){ camYaw += Math.PI / 4; });
+  document.getElementById("camRight").addEventListener("click", function(){ camYaw -= Math.PI / 4; });
+
+  sizeRenderer();
+  window.addEventListener("resize", sizeRenderer);
+}
+function sizeRenderer(){
+  if (!three) return;
+  var w = three.container.clientWidth || 800;
+  var h = three.container.clientHeight || 560;
+  three.renderer.setSize(w, h);
+  three.camera.aspect = w / h;
+  three.camera.updateProjectionMatrix();
+}
+
+/* perbarui posisi & animasi semua objek 3D dari state permainan */
+function update3D(){
+  if (!three) return;
+  var t = tick * 0.016;
+
+  /* pemain */
+  var p = three.player;
+  p.position.set(wX(state.px), 0, wZ(state.py));
+  p.rotation.y = state.faceAngle || 0;
+  animateAvatar(p, state.moving, t);
+
+  /* ganti warna/label pemain bila berubah (mulai ulang / ganti avatar) */
+  if (p.userData.name !== state.name || p.userData.color !== state.color){
+    three.scene.remove(p);
+    three.player = makeAvatar3D(state.color, state.name, true);
+    three.scene.add(three.player);
+    three.player.userData.name = state.name;
+    three.player.userData.color = state.color;
+  }
+
+  /* portal: berputar, melayang, berdenyut; abu-abu bila selesai */
+  three.portals.forEach(function(pt, idx){
+    var done = isDoneIndex(pt.qi);
+    pt.crys.rotation.y = t * 1.4 + idx;
+    pt.crys.position.y = 1.55 + Math.sin(t * 2 + idx * 1.3) * 0.16;
+    if (done){
+      pt.crysMat.color.setHex(0x9aa79b); pt.crysMat.emissive.setHex(0x222222); pt.crysMat.emissiveIntensity = 0.15;
+      pt.ring.visible = false;
+    } else {
+      pt.crysMat.color.setHex(0xa855f7); pt.crysMat.emissive.setHex(0x7c3aed);
+      pt.crysMat.emissiveIntensity = state.nearPortal === pt.qi ? 1.6 : 0.85;
+      pt.ring.visible = true;
+      var s = state.nearPortal === pt.qi ? 1 + Math.sin(t * 6) * 0.09 : 1;
+      pt.ring.scale.set(s, s, s);
+    }
+  });
+
+  /* gerbang */
+  if (state.gateOpen){
+    three.doorMat.color.setHex(0xffd76a); three.doorMat.opacity = 0.28;
+    three.lockIcon.visible = false; three.crownIcon.visible = true;
+  } else {
+    three.doorMat.color.setHex(0x2e2440); three.doorMat.opacity = 0.62;
+    three.lockIcon.visible = true; three.crownIcon.visible = false;
+  }
+
+  /* kamera orang ketiga mengikuti pemain */
+  var target = new THREE.Vector3(wX(state.px), 1.5, wZ(state.py));
+  var off = new THREE.Vector3(
+    Math.sin(camYaw) * Math.cos(camPitch),
+    Math.sin(camPitch),
+    Math.cos(camYaw) * Math.cos(camPitch)
+  ).multiplyScalar(camDist);
+  var desired = target.clone().add(off);
+  desired.y = Math.max(desired.y, 2.2);
+  if (!three.camPos) three.camPos = desired.clone();
+  three.camPos.lerp(desired, 0.14);
+  three.camera.position.copy(three.camPos);
+  three.camera.lookAt(target);
+
+  /* avatar pemain lain (multiplayer): posisi dari presence, animasi jalan
+     hanya bila ada update posisi segar (<2,5 detik) */
+  Object.keys(otherAvatars).forEach(function(uid){
+    var rec = otherAvatars[uid];
+    rec.grp.position.set(wX(rec.x), 0, wZ(rec.y));
+    animateAvatar(rec.grp, rec.moved && (Date.now() - rec.ts < 2500), t);
+  });
+
+  three.renderer.render(three.scene, three.camera);
+}
+function animateAvatar(grp, moving, t){
+  var u = grp.userData;
+  if (!u || !u.legL) return;
+  if (moving){
+    var sw = Math.sin(t * 11) * 0.65;
+    u.legL.rotation.x = sw; u.legR.rotation.x = -sw;
+    u.armL.rotation.x = -sw * 0.8; u.armR.rotation.x = sw * 0.8;
+    u.body.position.y = Math.abs(Math.sin(t * 11)) * 0.09;
+  } else {
+    u.legL.rotation.x *= 0.8; u.legR.rotation.x *= 0.8;
+    u.armL.rotation.x = Math.sin(t * 1.8) * 0.05; u.armR.rotation.x = -Math.sin(t * 1.8) * 0.05;
+    u.body.position.y = 0;
+  }
+}
+
+
+try { init3D(); } catch (err) { if (window.console) console.warn("3D init gagal:", err); }
+
+/* ---------------- Gerakan ---------------- */
+var keysDown = {};
+var joyVec = { x: 0, y: 0 }; /* vektor joystick analog: -1..1 per sumbu */
+document.addEventListener("keydown", function(e){
+  if (state.activeQ >= 0 || anyOverlayOpen()) return;
+  var k = e.key.toLowerCase();
+  if (["arrowup","arrowdown","arrowleft","arrowright","w","a","s","d"," "].indexOf(k) >= 0) e.preventDefault();
+  keysDown[k] = true;
+  if ((k === "e" || k === " ") && state.started) tryInteract();
+});
+document.addEventListener("keyup", function(e){ keysDown[e.key.toLowerCase()] = false; });
+
+/* Joystick analog: dorong tuas ke segala arah (360°); vektor dorongan
+   disimpan di joyVec dan dibaca moveStep() setiap frame — kecepatan
+   mengikuti seberapa jauh tuas didorong. */
+(function(){
+  var base = document.getElementById("joystick");
+  var knob = document.getElementById("joyKnob");
+  if (!base || !knob) return;
+  var activeId = null;
+  var R = 40; /* jarak dorong maksimum tuas (px) */
+  function setKnob(dx, dy){
+    knob.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px))";
+  }
+  function handle(e){
+    var rect = base.getBoundingClientRect();
+    var dx = e.clientX - (rect.left + rect.width / 2);
+    var dy = e.clientY - (rect.top + rect.height / 2);
+    var d = Math.hypot(dx, dy);
+    if (d > R){ dx = dx / d * R; dy = dy / d * R; }
+    setKnob(dx, dy);
+    joyVec.x = dx / R;
+    joyVec.y = dy / R;
+  }
+  base.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    activeId = e.pointerId;
+    try { base.setPointerCapture(e.pointerId); } catch (err) {}
+    handle(e);
+  });
+  base.addEventListener("pointermove", function(e){ if (e.pointerId === activeId) handle(e); });
+  function endJoy(e){
+    if (e.pointerId !== activeId) return;
+    activeId = null;
+    joyVec.x = 0; joyVec.y = 0;
+    setKnob(0, 0);
+  }
+  base.addEventListener("pointerup", endJoy);
+  base.addEventListener("pointercancel", endJoy);
+})();
+document.getElementById("btnInteract").addEventListener("click", tryInteract);
+
+function anyOverlayOpen(){
+  return document.querySelector(".overlay.open") !== null || document.querySelector(".game-panel.open") !== null;
+}
+
+function moveStep(){
+  if (!state.started || state.activeQ >= 0 || anyOverlayOpen()) { state.moving = false; return; }
+  var speed = 3.4;
+  var ix = 0, iz = 0; /* ix: kanan + · iz: maju (menjauhi kamera) + */
+  if (keysDown["arrowleft"] || keysDown["a"]) ix -= 1;
+  if (keysDown["arrowright"] || keysDown["d"]) ix += 1;
+  if (keysDown["arrowup"] || keysDown["w"]) iz += 1;
+  if (keysDown["arrowdown"] || keysDown["s"]) iz -= 1;
+  /* Joystick analog: arah bebas 360°, besar dorongan mengatur kecepatan */
+  if (Math.hypot(joyVec.x, joyVec.y) > 0.15){
+    ix = joyVec.x;
+    iz = -joyVec.y;
+  }
+  /* arah gerak relatif terhadap putaran kamera, seperti game 3D pada umumnya */
+  var fx = -Math.sin(camYaw), fz = -Math.cos(camYaw);
+  var rx = -fz, rz = fx;
+  var dx = rx * ix + fx * iz;
+  var dy = rz * ix + fz * iz;
+  var len = Math.sqrt(dx * dx + dy * dy);
+  state.moving = len > 0.01;
+  if (!state.moving) return;
+  var spd = speed * Math.min(1, len);
+  dx = dx / len * spd; dy = dy / len * spd;
+  state.faceAngle = Math.atan2(dx, dy);
+  var nx = state.px + dx, ny = state.py + dy;
+  if (!collides(nx, state.py, state.size - 8)) state.px = nx;
+  if (!collides(state.px, ny, state.size - 8)) state.py = ny;
+  state.px = Math.max(4, Math.min(WORLD_W - state.size - 4, state.px));
+  state.py = Math.max(4, Math.min(WORLD_H - state.size - 4, state.py));
+}
+
+/* Kedekatan portal/gerbang dicek setiap frame supaya tombol Buka
+   selalu akurat. */
+function refreshProximity(){
+  if (!state.started) return;
+  state.nearPortal = -1; state.nearGate = false;
+  var pcx = state.px + state.size / 2, pcy = state.py + state.size / 2;
+  PORTAL_POS.forEach(function(p, idx){
+    var qi = zoneQIdx[idx];
+    if (isDoneIndex(qi)) return;
+    var cx = p.x * TILE + TILE / 2, cy = p.y * TILE + TILE / 2;
+    if (Math.hypot(pcx - cx, pcy - cy) < 68) state.nearPortal = qi;
+  });
+  if (state.gateOpen){
+    var gcx = GATE.x * TILE + TILE, gcy = GATE.y * TILE + TILE;
+    if (Math.hypot(pcx - gcx, pcy - gcy) < 58) state.nearGate = true;
+  }
+  var btn = document.getElementById("btnInteract");
+  if (state.nearPortal >= 0){
+    btn.textContent = "⚡ Buka Portal";
+    btn.classList.add("show");
+  } else if (state.nearGate){
+    btn.textContent = "👑 Masuk Gerbang Akhir";
+    btn.classList.add("show");
+  } else {
+    btn.classList.remove("show");
+  }
+  /* masuk gerbang = menang */
+  if (state.gateOpen && !state.won){
+    var g = {x: GATE.x * TILE, y: GATE.y * TILE, w: GATE.w * TILE, h: GATE.h * TILE};
+    var box = {x: state.px, y: state.py, w: state.size, h: state.size};
+    if (rectsOverlap(box, g)) winGame();
+  }
+}
+
+function loop(){
+  tick++;
+  moveStep();
+  refreshProximity();
+  maybeSendPosition();
+  update3D();
+  requestAnimationFrame(loop);
+}
+
+/* ---------------- Interaksi & Soal ---------------- */
+function tryInteract(){
+  if (!state.started || state.activeQ >= 0) return;
+  if (state.nearPortal >= 0) openQuestion(state.nearPortal);
+  else if (state.nearGate && state.gateOpen) winGame();
+  else showToast("💎 Dekati kristal ungu dulu — tombol Buka Portal hanya muncul kalau karaktermu sudah cukup dekat dengan kristalnya.");
+}
+
+var qOverlay = document.getElementById("qOverlay");
+var qSheet = document.getElementById("qSheet");
+
+function openQuestion(idx){
+  state.activeQ = idx;
+  var q = QUESTIONS[idx];
+  var qid = qidForIndex(idx);
+  state.attempts[qid] = (state.attempts[qid] || 0) + 1; /* penghitung lokal saja */
+  var tagCls = q.uraian ? "q-tag uraian" : "q-tag";
+  var html = "";
+  html += '<button class="sheet-close" id="btnXQ" type="button" aria-label="Tutup soal ini tanpa menjawab">✕</button>';
+  html += '<span class="' + tagCls + '">' + q.typeLabel + " · Skor " + q.score + "</span>";
+  html += '<h2 style="font-size:1.2rem;">Portal Soal</h2>';
+  html += '<p class="q-text">' + sanitizeHtml(q.text) + "</p>";
+  html += '<div class="opts">';
+  q.options.forEach(function(opt, oi){
+    html += '<button class="opt" type="button" data-opt="' + oi + '"><span class="letter">' + "ABCD"[oi] + '</span><span>' + sanitizeHtml(opt) + "</span></button>";
+  });
+  html += "</div>";
+  html += '<div class="feedback" id="qFeedback"></div>';
+  html += '<div class="sheet-actions"><button class="btn" id="btnCloseQ" type="button">Tutup — Jawab Nanti Saja</button></div>';
+  qSheet.innerHTML = html;
+  qOverlay.classList.add("open");
+
+  document.getElementById("btnCloseQ").addEventListener("click", closeQuestion);
+  /* ✕ di pojok kanan atas lembar soal: tutup tanpa menjawab — portal yang
+     sama bisa dibuka lagi kapan pun, tanpa mengurangi nyawa/skor. Lewat
+     __closeQ supaya kunci (locked) ikut direset bila soal baru saja
+     dijawab benar. */
+  document.getElementById("btnXQ").addEventListener("click", function(){ window.__closeQ(); });
+  qSheet.querySelectorAll(".opt").forEach(function(btn){
+    btn.addEventListener("click", function(){ answerPG(idx, parseInt(btn.getAttribute("data-opt"), 10), btn); });
+  });
+}
+
+function closeQuestion(){
+  qOverlay.classList.remove("open");
+  state.activeQ = -1;
+  keysDown = {};
+}
+
+function showFeedback(good, title, body){
+  var fb = document.getElementById("qFeedback");
+  fb.className = "feedback show " + (good ? "good" : "bad");
+  fb.innerHTML = "<b>" + title + "</b>" + body;
+  /* Tombol lanjut diikat dengan addEventListener (bukan onclick inline)
+     supaya tetap berfungsi di webview HP yang memblokir handler inline. */
+  var cb = document.getElementById("btnContinueQ");
+  if (cb) cb.addEventListener("click", function(){ window.__closeQ(); });
+}
+
+function onZoneGateOpen(){
+  if (currentZone < 5){
+    setTimeout(function(){ showToast("🔓 Semua fragmen Zona " + currentZone + " terkumpul! Gerbang di pojok kanan atas TERBUKA — masuk untuk lanjut ke Zona " + (currentZone + 1) + "!"); }, 600);
+  } else {
+    setTimeout(function(){ showToast("🔓 Semua fragmen terkumpul! Gerbang Raja Bug di pojok kanan atas TERBUKA!"); }, 600);
+  }
+  updateBannerDefault();
+}
+
+/* Menjawab soal — protokol server (klien tidak pernah tahu kunci):
+   1) tulis attempt dulu, TUNGGU commit;
+   2) coba tulis progress cabang BENAR; bila BERHASIL -> jawaban benar;
+   3) bila (2) DITOLAK (PERMISSION_DENIED) -> coba cabang SALAH;
+      bila BERHASIL -> jawaban salah (hanya "Belum tepat", tanpa kunci);
+   4) bila (2) dan (3) DITOLAK -> baca ulang progress, tampilkan
+      "Gagal menyimpan jawaban, coba lagi", state lokal tidak diubah. */
+function answerPG(idx, chosen, btn){
+  if (state.locked || state.answering) return;
+  var q = QUESTIONS[idx];
+  if (!q || !FB.progressRef || !FB.progress){
+    showToast("⏳ Tunggu sebentar — progres belum tersambung ke server.");
+    return;
+  }
+  var qid = qidForIndex(idx);
+  if (state.done[qid]){
+    showToast("✓ Portal ini sudah selesai.");
+    return;
+  }
+  state.answering = true;
+  var opts = qSheet.querySelectorAll(".opt");
+  opts.forEach(function(o){ o.disabled = true; });
+  var d = fbDb();
+  var base = FB.progress;
+  /* 1) attempt dulu */
+  d.ref("attempts/" + FB.roomId + "/" + FB.uid + "/" + qid).push()
+    .set({ choice: chosen, ts: Date.now() }).then(function(){
+    /* 2) cabang BENAR: skor+P, done+{qid}, doneCount+1, nyawa tetap */
+    var done = Object.assign({}, base.done || {});
+    done[qid] = true;
+    var correctProg = buildProgressWrite(base, {
+      score: base.score + q.score, hearts: base.hearts, zone: base.zone,
+      done: done, doneCount: base.doneCount + 1, lastQid: qid, lastChoice: chosen
+    });
+    return FB.progressRef.set(correctProg).then(function(){
+      /* BENAR — server menerima cabang benar. TANPA penjelasan: penjelasan
+         hanya ada di keys/ yang tidak bisa dibaca klien. */
+      FB.progress = correctProg;
+      state.locked = true;
+      btn.classList.add("correct");
+      state.done[qid] = true;
+      state.score = correctProg.score;
+      state.earned = rebuildEarned();
+      state.gateOpen = zoneComplete(currentZone);
+      if (state.gateOpen) onZoneGateOpen();
+      renderHUD(); renderLeaderboard(); renderZoneMap();
+      showFeedback(true, "✅ Benar! +" + q.score + " skor & 1 fragmen kunci 🔑",
+        "Jawabanmu benar. Lanjutkan ke portal berikutnya!" +
+        '<div class="sheet-actions"><button class="btn primary" type="button" id="btnContinueQ">Lanjut Berpetualang →</button></div>');
+      /* naik zona = tulis tersendiri (bukan dalam tulis jawaban) */
+      tryZoneAdvanceFrom(correctProg);
+      state.answering = false;
+    }).catch(function(err){
+      if (!err || err.code !== "PERMISSION_DENIED") throw err;
+      /* 3) cabang SALAH: nyawa-1, skor/done/doneCount tetap */
+      var wrongProg = buildProgressWrite(base, {
+        score: base.score, hearts: base.hearts - 1, zone: base.zone,
+        done: base.done || {}, doneCount: base.doneCount, lastQid: qid, lastChoice: chosen
+      });
+      return FB.progressRef.set(wrongProg).then(function(){
+        FB.progress = wrongProg;
+        state.hearts = wrongProg.hearts;
+        renderHUD();
+        btn.classList.add("wrong");
+        btn.disabled = true;
+        opts.forEach(function(o){ if (o !== btn) o.disabled = false; });
+        if (state.hearts > 0){
+          showFeedback(false, "❌ Belum tepat — nyawa berkurang 1 (sisa " + state.hearts + ").",
+            "Coba pilihan lain. Petunjuk: baca lagi soalnya pelan-pelan, kamu pasti bisa!");
+        } else {
+          setTimeout(function(){
+            qOverlay.classList.remove("open");
+            state.activeQ = -1; state.locked = false;
+            document.getElementById("overOverlay").classList.add("open");
+          }, 900);
+        }
+        state.answering = false;
+      });
+    });
+  }).catch(function(err){
+    /* 4) kedua cabang ditolak / jaringan gagal: baca ulang progress dari
+       server, sinkronkan HUD, jangan ubah state lokal */
+    state.answering = false;
+    opts.forEach(function(o){ o.disabled = false; });
+    if (FB.progressRef){
+      FB.progressRef.once("value").then(function(snap){
+        var v = snap.val(); if (v) syncLocalFromServer(v);
+      }).catch(function(){});
+    }
+    showToast("⚠️ Gagal menyimpan jawaban, coba lagi.");
+  });
+}
+window.__closeQ = function(){ state.locked = false; closeQuestion(); };
+
+function updateBannerDefault(){
+  var z = ZONES[currentZone - 1];
+  var el = document.getElementById("stageBanner");
+  if (!el || !z) return;
+  if (state.gateOpen){
+    el.innerHTML = currentZone < 5
+      ? "👑 <b>Gerbang Zona " + currentZone + " terbuka!</b> · Masuk gerbang di pojok kanan atas untuk lanjut ke Zona " + (currentZone + 1) + " — " + ZONES[currentZone].name + "."
+      : "👑 <b>Gerbang Raja Bug terbuka!</b> · Masuk gerbang di pojok kanan atas untuk menuntaskan petualangan!";
+  } else {
+    el.innerHTML = z.icon + " <b>Zona " + currentZone + " — " + z.name + "</b> · Selesaikan " + zoneQIdx.length + " portal soal — satu kristal satu soal — untuk membuka gerbang zona ini.";
+  }
+}
+function goToZone(n){
+  if (n < 1 || n > 5 || !state) return;
+  if (n > (state.unlocked || 1)){
+    showToast("🔒 Zona " + n + " masih terkunci — selesaikan dulu semua portal di zona sebelumnya.");
+    return;
+  }
+  /* Bila naik ke zona yang servernya belum mencatat, coba tulis naik-zona
+     (tersendiri); peta tetap berpindah — tulis akan dicoba lagi setelah
+     jawaban benar berikutnya bila gagal. */
+  if (FB.progress && n > FB.progress.zone) tryZoneAdvanceFrom(FB.progress);
+  currentZone = n;
+  state.gateOpen = zoneComplete(n);
+  state.px = SPAWN.x; state.py = SPAWN.y;
+  state.nearPortal = -1; state.nearGate = false; state.moving = false;
+  /* Nyawa TIDAK dipulihkan saat pindah zona — 3 nyawa berlaku untuk
+     seluruh permainan; habis berarti ulang dari awal. */
+  keysDown = {};
+  joyVec.x = 0; joyVec.y = 0;
+  document.getElementById("winOverlay").classList.remove("open");
+  document.querySelectorAll(".game-panel.open").forEach(function(p){ p.classList.remove("open"); });
+  document.querySelectorAll(".game-menu button[data-panel]").forEach(function(b){ b.classList.remove("on"); });
+  setupZonePortals();
+  rebuildPortals3D();
+  updateBannerDefault();
+  renderHUD(); renderLeaderboard(); renderZoneMap();
+  showToast(ZONES[n - 1].icon + " Zona " + n + " — " + ZONES[n - 1].name + "! Selesaikan " + zoneQIdx.length + " portal di zona ini.");
+}
+function openZoneComplete(){
+  var rank = currentRank();
+  var doneTotal = Object.keys(state.done).length;
+  document.getElementById("winTag").textContent = "Zona " + currentZone + " Selesai 🎉";
+  document.getElementById("winTitle").textContent = "Gerbang Zona " + currentZone + " Ditembus!";
+  document.getElementById("winText").textContent =
+    "Hebat, " + state.name + "! Semua portal di Zona " + currentZone + " — " + ZONES[currentZone - 1].name + " sudah tuntas. Zona berikutnya sudah menanti.";
+  document.getElementById("winScore").textContent = state.score;
+  document.getElementById("winMax").textContent = MAX_SCORE;
+  document.getElementById("winCorrect").textContent = doneTotal + "/" + QUESTIONS.length;
+  document.getElementById("winRank").textContent = "#" + rank;
+  document.getElementById("winSub").textContent =
+    "Skor di atas adalah skor kumulatif dari semua zona yang sudah kamu selesaikan. Lanjut ke Zona " + (currentZone + 1) + " — " + ZONES[currentZone].name + " untuk menambah skor menuju total maksimal " + MAX_SCORE + ".";
+  var nb = document.getElementById("btnNextZone");
+  nb.style.display = "";
+  nb.textContent = "▶ Lanjut ke Zona " + (currentZone + 1) + " — " + ZONES[currentZone].name;
+  document.getElementById("winOverlay").classList.add("open");
+  updateBannerDefault();
+}
+function winGame(){
+  if (state.won) return;
+  if (currentZone < 5){
+    if (state.celebratedZone === currentZone) return;
+    state.celebratedZone = currentZone;
+    openZoneComplete();
+    return;
+  }
+  state.won = true;
+  var rank = currentRank();
+  document.getElementById("winTag").textContent = "Petualangan Tuntas 👑";
+  document.getElementById("winTitle").textContent = "Raja Bug Kalah!";
+  document.getElementById("winScore").textContent = state.score;
+  document.getElementById("winMax").textContent = MAX_SCORE;
+  document.getElementById("winCorrect").textContent = Object.keys(state.done).length + "/" + QUESTIONS.length;
+  document.getElementById("winRank").textContent = "#" + rank;
+  document.getElementById("winText").textContent =
+    "Luar biasa, " + state.name + "! Kamu menuntaskan seluruh " + QUESTIONS.length + " soal ASAS kelasmu di kelima zona dengan skor " + state.score + " dari " + MAX_SCORE +
+    " dan finis di peringkat " + rank + " kelas. Kampus digital SMP Bhakti Pertiwi aman dari Raja Bug!";
+  document.getElementById("winSub").textContent = "Kamu bisa main lagi dari Zona 1 untuk mengejar skor yang lebih tinggi, atau jalan-jalan dulu di peta.";
+  document.getElementById("btnNextZone").style.display = "none";
+  document.getElementById("winOverlay").classList.add("open");
+  document.getElementById("stageBanner").innerHTML = "🎉 <b>Petualangan tuntas!</b> · Skor akhir " + state.score + "/" + MAX_SCORE + " dari " + QUESTIONS.length + " soal di 5 zona.";
+}
+
+/* ---------------- HUD & panel ---------------- */
+function renderHUD(){
+  document.getElementById("hudName").textContent = state.name;
+  document.getElementById("hudClass").textContent = "Kelas " + state.kelas + " • Zona " + currentZone + " — " + ZONES[currentZone - 1].name;
+  document.getElementById("hudAvatar").style.background = state.color;
+  var hearts = "";
+  for (var i = 0; i < 3; i++) hearts += i < state.hearts ? "❤️" : '<span class="lost">❤️</span>';
+  document.getElementById("hudHearts").innerHTML = hearts;
+  document.getElementById("hudScore").textContent = state.score;
+  document.getElementById("hudMax").textContent = MAX_SCORE;
+  var bt = document.getElementById("bannerTotal");
+  if (bt) bt.textContent = zoneQIdx.length;
+  var keysHtml = "";
+  zoneQIdx.forEach(function(i){ keysHtml += '<span class="keydot' + (isDoneIndex(i) ? " got" : "") + '"></span>'; });
+  document.getElementById("hudKeys").innerHTML = keysHtml;
+  var zoneDone = zoneQIdx.filter(function(i){ return isDoneIndex(i); }).length;
+  var totalDone = Object.keys(state.done).length;
+  /* Elemen progres zona dulu tinggal di panel Misi yang sudah dihapus —
+     jaga-jaga supaya renderHUD tidak error tanpanya. */
+  var pf = document.getElementById("progFill");
+  if (pf) pf.style.width = (zoneQIdx.length ? zoneDone / zoneQIdx.length * 100 : 0) + "%";
+  var ptx = document.getElementById("progText");
+  if (ptx) ptx.textContent = zoneDone + " dari " + zoneQIdx.length + " portal Zona " + currentZone + " selesai · total " + totalDone + "/" + QUESTIONS.length + " soal · skor " + state.score + "/" + MAX_SCORE;
+  var ptr = document.getElementById("progTrack");
+  if (ptr){ ptr.setAttribute("aria-valuemax", zoneQIdx.length); ptr.setAttribute("aria-valuenow", zoneDone); }
+}
+function renderZoneMap(){
+  var wrap = document.getElementById("zoneMapList");
+  if (!wrap) return;
+  var html = "";
+  for (var z = 1; z <= 5; z++){
+    var ix = zoneIndices(z);
+    var doneN = ix.filter(function(i){ return isDoneIndex(i); }).length;
+    var zScore = ix.reduce(function(a, i){ return a + (state.earned[i] || 0); }, 0);
+    var zMax = ix.reduce(function(a, i){ return a + QUESTIONS[i].score; }, 0);
+    var status, tag, btn = "";
+    if (ix.length && doneN === ix.length){ status = "done"; tag = "✓ SELESAI · skor " + zScore + "/" + zMax; }
+    else if (z === currentZone){ status = "active"; tag = "SEDANG DIMAINKAN · " + doneN + "/" + ix.length + " portal"; }
+    else if (z <= (state.unlocked || 1)){ status = "open"; tag = "TERBUKA · " + doneN + "/" + ix.length + " portal"; }
+    else { status = "locked"; tag = "🔒 TERKUNCI"; }
+    if (status === "open" || status === "done"){
+      btn = '<button type="button" class="btn zone-go" data-zone="' + z + '" style="min-height:36px; padding:6px 12px; font-size:.75rem;">Mainkan</button>';
+    }
+    html += '<div class="z ' + (status === "active" ? "active" : status === "locked" ? "locked" : "") + '"><span>' +
+      ZONES[z - 1].icon + " Zona " + z + " — " + ZONES[z - 1].name +
+      '<br><small style="color:var(--muted); font-weight:600;">' + ix.length + " soal · skor zona maks " + zMax + "</small></span>" +
+      '<span style="display:flex; gap:8px; align-items:center; flex:none;"><span class="tag">' + tag + "</span>" + btn + "</span></div>";
+  }
+  wrap.innerHTML = html;
+  wrap.querySelectorAll(".zone-go").forEach(function(b){
+    b.addEventListener("click", function(){ goToZone(parseInt(b.getAttribute("data-zone"), 10)); });
+  });
+}
+function currentRank(){
+  if (!roomRows.length) return 1;
+  for (var i = 0; i < roomRows.length; i++) if (roomRows[i].me) return i + 1;
+  return roomRows.length + 1;
+}
+function renderLeaderboard(){
+  /* Bila baris server belum termuat, tampilkan satu baris diri sendiri dari
+     state lokal (sama seperti perilaku klien ekspor). */
+  var rows = roomRows.length ? roomRows : (state.started ? [{ name: state.name + " · Kelas " + state.kelas, portals: Object.keys(state.done).length, score: state.score, me: true }] : []);
+  document.getElementById("lbBody").innerHTML = rows.map(function(r, i){
+    return '<tr class="' + (r.me ? "me" : "") + '"><td>' + (i + 1) + "</td><td>" + escapeHtml(r.name) + "</td>" +
+      '<td class="num">' + r.portals + '/' + QUESTIONS.length + '</td><td class="num">' + r.score + "</td></tr>";
+  }).join("");
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+var toastTimer = null;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 4200);
+}
+
+/* ---------------- Mulai / ulang ---------------- */
+var chosenColor = AVATAR_COLORS[0];
+var colorRow = document.getElementById("colorRow");
+AVATAR_COLORS.forEach(function(c, i){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "color-pick" + (i === 0 ? " sel" : "");
+  b.style.background = c;
+  b.setAttribute("data-color", c);
+  b.setAttribute("aria-label", "Warna avatar " + (i + 1));
+  b.addEventListener("click", function(){
+    chosenColor = c;
+    colorRow.querySelectorAll(".color-pick").forEach(function(x){ x.classList.remove("sel"); });
+    b.classList.add("sel");
+  });
+  colorRow.appendChild(b);
+});
+
+document.getElementById("startForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  if (!isFirebaseReady()){
+    showServerError("Game belum terhubung ke server — hubungi guru.");
+    return;
+  }
+  showServerError(null);
+  var name = document.getElementById("inpName").value.trim() || "Pemain";
+  var grade = document.getElementById("selGrade").value;
+  var rombel = document.getElementById("selRombel").value;
+  var btn = document.getElementById("btnStart");
+  btn.disabled = true;
+  btn.textContent = "⏳ Menghubungkan…";
+  /* Masuk lagi dengan nama & kelas & rombel yang sama = melanjutkan:
+     progres dibaca dari server (uid anonim sama di browser yang sama).
+     Nama/kelas berbeda = progres berbeda (ruang kelas berbeda). */
+  startGameSession(name, grade, rombel, chosenColor).then(function(){
+    btn.disabled = false;
+    btn.textContent = "▶ Mulai Petualangan";
+  }, function(err){
+    var msg = "Gagal terhubung ke server — periksa koneksi lalu coba lagi.";
+    if (err && err.userMessage) msg = err.userMessage;
+    else if (err && err.code === "PERMISSION_DENIED") msg = "Server menolak permintaan — hubungi guru.";
+    else if (err && err.code && String(err.code).indexOf("auth/") === 0) msg = "Login ke server gagal — hubungi guru.";
+    showServerError(msg);
+    btn.disabled = false;
+    btn.textContent = "▶ Mulai Petualangan";
+  });
+});
+
+/* Reset progres ("Mulai Ulang dari Awal") — server HANYA mengizinkannya
+   bila nyawa sudah 0 (aturan RESET). Dipakai dialog Nyawa Habis, tombol
+   HUD, dan layar menang. Bila nyawa masih ada, server menolak dan klien
+   hanya memberi tahu — tidak ada reset lokal diam-diam. */
+function resetZone(){
+  if (!FB.progressRef || !FB.progress){
+    showToast("⏳ Tunggu sebentar — progres belum tersambung ke server.");
+    return;
+  }
+  if (FB.progress.hearts !== 0){
+    showToast("↺ Mulai ulang dari awal hanya bisa saat nyawa habis — lanjutkan dulu misimu!");
+    return;
+  }
+  var p = FB.progress;
+  var reset = {
+    name: p.name, grade: p.grade, rombel: p.rombel, color: p.color,
+    score: 0, hearts: 3, zone: 1, doneCount: 0, lastQid: "0", lastChoice: -1,
+    updatedAt: Date.now()
+    /* done sengaja TIDAK dikirim: aturan RESET mensyaratkan !hasChild('done') */
+  };
+  FB.progressRef.set(reset).then(function(){
+    FB.progress = reset;
+    var name = state.name, kelas = state.kelas, color = state.color;
+    state = freshState(name, kelas, color);
+    state.started = true;
+    currentZone = 1;
+    setupZonePortals();
+    rebuildPortals3D();
+    document.getElementById("winOverlay").classList.remove("open");
+    document.getElementById("overOverlay").classList.remove("open");
+    updateBannerDefault();
+    renderHUD(); renderLeaderboard(); renderZoneMap();
+    refreshLeaderboard();
+    showToast("↺ Mulai lagi dari awal! Semua misi dibersihkan — skor 0, kembali ke Zona 1 dengan nyawa penuh.");
+  }).catch(function(err){
+    if (err && err.code === "PERMISSION_DENIED") showToast("⚠️ Server menolak reset — nyawamu belum habis.");
+    else showToast("⚠️ Gagal mereset progres, coba lagi.");
+  });
+}
+document.getElementById("btnRestart").addEventListener("click", resetZone);
+/* Layar penuh sungguhan — tombol di HUD dalam game */
+(function(){
+  var fsBtn = document.getElementById("btnFullscreen");
+  if (!fsBtn) return;
+  function isFs(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function syncLabel(){ fsBtn.textContent = isFs() ? "⛶ Keluar Layar Penuh" : "⛶ Layar Penuh"; }
+  fsBtn.addEventListener("click", function(){
+    try {
+      if (isFs()){
+        if (document.exitFullscreen) document.exitFullscreen();
+      } else {
+        var el = document.documentElement;
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else showToast("Browser ini tidak mendukung layar penuh — game sudah mengisi seluruh jendela.");
+      }
+    } catch (err) { showToast("Layar penuh tidak bisa dibuka di browser ini."); }
+    setTimeout(function(){ syncLabel(); if (typeof sizeRenderer === "function") sizeRenderer(); }, 350);
+  });
+  document.addEventListener("fullscreenchange", function(){ syncLabel(); setTimeout(sizeRenderer, 80); });
+  document.addEventListener("webkitfullscreenchange", function(){ syncLabel(); setTimeout(sizeRenderer, 80); });
+})();
+document.getElementById("btnPlayAgain").addEventListener("click", resetZone);
+document.getElementById("btnNextZone").addEventListener("click", function(){
+  document.getElementById("winOverlay").classList.remove("open");
+  goToZone(currentZone + 1);
+});
+document.getElementById("btnKeepWalking").addEventListener("click", function(){
+  document.getElementById("winOverlay").classList.remove("open");
+});
+document.getElementById("btnWinX").addEventListener("click", function(){
+  document.getElementById("winOverlay").classList.remove("open");
+});
+document.getElementById("btnRespawn").addEventListener("click", function(){
+  /* Nyawa habis = ULANG DARI AWAL lewat server (resetZone): skor 0,
+     semua portal belum selesai, kembali ke Zona 1, nyawa penuh. */
+  resetZone();
+});
+
+/* ---------------- Panel dalam game (Misi / Peringkat / Peta) ---------------- */
+document.querySelectorAll(".game-menu button[data-panel]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var target = document.getElementById(btn.getAttribute("data-panel"));
+    var wasOpen = target.classList.contains("open");
+    document.querySelectorAll(".game-panel.open").forEach(function(p){ p.classList.remove("open"); });
+    document.querySelectorAll(".game-menu button[data-panel]").forEach(function(b){ b.classList.remove("on"); });
+    if (!wasOpen){ target.classList.add("open"); btn.classList.add("on"); }
+    if (btn.getAttribute("data-panel") === "panelRank"){
+      if (!wasOpen){ refreshLeaderboard(); startRankTimer(); }
+      else { stopRankTimer(); }
+    }
+    keysDown = {};
+  });
+});
+document.querySelectorAll(".game-panel").forEach(function(p){
+  p.addEventListener("click", function(e){ if (e.target === p) closeGamePanel(p); });
+  var closeBtn = p.querySelector("[data-close]");
+  if (closeBtn) closeBtn.addEventListener("click", function(){ closeGamePanel(p); });
+});
+function closeGamePanel(p){
+  p.classList.remove("open");
+  if (p.id === "panelRank") stopRankTimer();
+  document.querySelectorAll(".game-menu button[data-panel]").forEach(function(b){ b.classList.remove("on"); });
+}
+
+/* ---------------- Keluar (logout) ----------------
+   Kembali ke layar masuk TANPA menghapus progres sesi ini: masuk lagi
+   dengan nama & kelas yang sama melanjutkan permainan dari tempat
+   terakhir (lihat logika resume di pengiriman formulir mulai). */
+document.getElementById("btnLogout").addEventListener("click", function(){
+  document.querySelectorAll(".game-panel.open").forEach(function(p){ p.classList.remove("open"); });
+  document.querySelectorAll(".game-menu button[data-panel]").forEach(function(b){ b.classList.remove("on"); });
+  stopRankTimer();
+  keysDown = {};
+  joyVec.x = 0; joyVec.y = 0;
+  /* Hapus presence (remove eksplisit + batalkan onDisconnect) — progres di
+     server dan session localStorage TETAP, jadi masuk lagi dengan nama &
+     kelas & rombel yang sama = melanjutkan. */
+  stopPresence();
+  if (FB.progressRef && FB.progressListener){ FB.progressRef.off("value", FB.progressListener); FB.progressListener = null; }
+  if (FB.playersListenerRef){ FB.playersListenerRef.off("value", onPlayersSnapshot); FB.playersListenerRef = null; }
+  clearOtherAvatars();
+  state.started = false;
+  document.getElementById("inpName").value = state.name;
+  document.getElementById("selGrade").value = state.kelas.charAt(0);
+  document.getElementById("selRombel").value = state.kelas.slice(1);
+  chosenColor = state.color;
+  colorRow.querySelectorAll(".color-pick").forEach(function(x){
+    x.classList.toggle("sel", x.getAttribute("data-color") === state.color);
+  });
+  document.getElementById("startOverlay").classList.add("open");
+  showToast("🚪 Kamu keluar. Masuk lagi dengan nama & kelas yang sama untuk melanjutkan progresmu.");
+});
+
+/* ---------------- Admin / Guru: ganti soal (via Firebase) ----------------
+   TIDAK ADA kode akses di klien. Alur: guru mengetik kode akses -> klien
+   menulis adminSessions/{uid} = {code, ts}; ATURAN yang memvalidasi kode
+   (bila tulis ditolak = kode salah). Sesi berlaku 24 jam.
+   KUNCI JAWABAN TIDAK BISA DIBACA klien (aturan keys read:false) — maka
+   form edit TIDAK menampilkan jawaban benar/pembahasan yang tersimpan;
+   guru WAJIB mengisi ulang kunci + pembahasan setiap kali menyimpan.
+   Urutan tulis: soal dulu, baru kunci (aturan memeriksa correct terhadap
+   jumlah opsi soal yang sudah ada). */
+var adminGrade = "8";
+var adminUnlocked = false;
+var adminLoadedQids = []; /* qid yang ada di server saat editor dibuka */
+function requestAdminAccess(){
+  if (!isFirebaseReady()){
+    showToast("🔒 Panel admin belum terhubung ke server — hubungi guru.");
+    return;
+  }
+  if (adminUnlocked){ openAdminEditor(); return; }
+  ensureAnonAuth().then(function(user){
+    FB.uid = FB.uid || user.uid;
+    /* Sesi admin 24 jam masih berlaku? (node ini boleh dibaca uid sendiri) */
+    return fbDb().ref("adminSessions/" + user.uid).once("value");
+  }).then(function(snap){
+    var s = snap.val();
+    if (s && s.ts && (Date.now() - s.ts) < 24 * 3600 * 1000){
+      adminUnlocked = true;
+      openAdminEditor();
+      return;
+    }
+    var inp = document.getElementById("inpCode");
+    inp.value = "";
+    document.getElementById("codeError").classList.remove("show");
+    document.getElementById("codeOverlay").classList.add("open");
+    setTimeout(function(){ inp.focus(); }, 60);
+  }).catch(function(){
+    var inp = document.getElementById("inpCode");
+    inp.value = "";
+    document.getElementById("codeError").classList.remove("show");
+    document.getElementById("codeOverlay").classList.add("open");
+    setTimeout(function(){ inp.focus(); }, 60);
+  });
+}
+document.getElementById("btnAdminOpen").addEventListener("click", function(){ adminGrade = activeGrade; requestAdminAccess(); });
+document.getElementById("btnAdminFromStart").addEventListener("click", function(){ adminGrade = document.getElementById("selGrade").value; requestAdminAccess(); });
+document.getElementById("codeForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var inp = document.getElementById("inpCode");
+  var code = inp.value.trim();
+  if (!code) return;
+  var uid = (fbAuth() && fbAuth().currentUser) ? fbAuth().currentUser.uid : FB.uid;
+  fbDb().ref("adminSessions/" + uid).set({ code: code, ts: Date.now() }).then(function(){
+    adminUnlocked = true;
+    document.getElementById("codeOverlay").classList.remove("open");
+    openAdminEditor();
+  }).catch(function(err){
+    var errEl = document.getElementById("codeError");
+    errEl.textContent = (err && err.code === "PERMISSION_DENIED")
+      ? "❌ Kode akses salah. Coba lagi."
+      : "⚠️ Gagal memeriksa kode — periksa koneksi lalu coba lagi.";
+    errEl.classList.add("show");
+    inp.value = "";
+    inp.focus();
+  });
+});
+document.getElementById("btnCodeCancel").addEventListener("click", function(){
+  document.getElementById("codeOverlay").classList.remove("open");
+});
+document.getElementById("btnCodeX").addEventListener("click", function(){
+  document.getElementById("codeOverlay").classList.remove("open");
+});
+
+function stripTags(s){ return String(s).replace(/<[^>]*>/g, ""); }
+/* Teks soal dirender dengan HTML terbatas: escape semuanya, lalu izinkan
+   hanya tag format sederhana yang memang dipakai soal bawaan. */
+function sanitizeHtml(s){
+  var out = escapeHtml(String(s == null ? "" : s));
+  out = out.replace(/&lt;(\/?)(b|strong|i|em|code|sub|sup)&gt;/gi, "<$1$2>");
+  out = out.replace(/&lt;br\s*\/?&gt;/gi, "<br>");
+  return out;
+}
+function answerOptionsHtml(options, answer){
+  return options.map(function(o, i){
+    return '<option value="' + i + '"' + (i === answer ? " selected" : "") + ">" +
+      "ABCDEFG"[i] + ". " + escapeHtml(stripTags(o)) + "</option>";
+  }).join("");
+}
+/* Skor mengikuti jenis soal (aturan: pg=1, menjodohkan=3, bs=2, uraian=5). */
+function pointsForType(type){
+  return type === "menjodohkan" ? 3 : type === "bs" ? 2 : type === "uraian" ? 5 : 1;
+}
+function adminCardHtml(q){
+  var type = q.type || "pg";
+  return '<div class="admin-q" data-qid="' + q.qid + '">' +
+    '<h3>Soal No. ' + q.no + ' — satu kristal portal</h3>' +
+    '<div class="admin-grid">' +
+      '<div class="field"><label>Nomor soal (1–40)</label>' +
+        '<input type="number" class="aq-no" min="1" max="40" step="1" value="' + q.no + '" /></div>' +
+      '<div class="field"><label>Zona (otomatis dari nomor)</label>' +
+        '<input type="text" class="aq-zone-label" value="Zona ' + q.zone + ' — ' + ZONES[q.zone - 1].name + '" disabled /></div>' +
+    '</div>' +
+    '<div class="field"><label>Jenis soal</label><select class="aq-type">' +
+      '<option value="pg"' + (type === "pg" ? " selected" : "") + '>Pilihan Ganda (skor 1)</option>' +
+      '<option value="menjodohkan"' + (type === "menjodohkan" ? " selected" : "") + '>Menjodohkan (skor 3)</option>' +
+      '<option value="bs"' + (type === "bs" ? " selected" : "") + '>Benar / Salah (skor 2)</option>' +
+      '<option value="uraian"' + (type === "uraian" ? " selected" : "") + '>Uraian → Pilihan Ganda (skor 5)</option>' +
+    '</select></div>' +
+    '<div class="field"><label>Teks soal</label>' +
+      '<textarea class="aq-text" placeholder="Tulis soal di sini…">' + escapeHtml(q.text || "") + '</textarea></div>' +
+    '<div class="field"><label>Pilihan jawaban (satu pilihan per baris, 2–4 pilihan)</label>' +
+      '<textarea class="aq-options" style="min-height:96px;">' + escapeHtml((q.options || []).join("\n")) + '</textarea></div>' +
+    '<div class="field"><label>Kunci jawaban — WAJIB diisi ulang (tidak bisa dibaca dari server)</label><select class="aq-answer">' +
+      '<option value="-1">— Pilih jawaban benar —</option>' + answerOptionsHtml(q.options || [], -1) + '</select></div>' +
+    '<div class="field"><label>Pembahasan — WAJIB diisi ulang (tidak bisa dibaca dari server)</label>' +
+      '<textarea class="aq-explain" placeholder="Penjelasan jawaban benar…"></textarea></div>' +
+    '<button class="btn aq-del" type="button" style="color:var(--red);">🗑 Hapus Soal Ini</button>' +
+  '</div>';
+}
+function wireAdminCard(card){
+  var optsArea = card.querySelector(".aq-options");
+  var ansSel = card.querySelector(".aq-answer");
+  optsArea.addEventListener("input", function(){
+    var prev = parseInt(ansSel.value, 10);
+    if (isNaN(prev)) prev = -1;
+    var lines = optsArea.value.split("\n").map(function(s){ return s.trim(); }).filter(Boolean);
+    ansSel.innerHTML = '<option value="-1">— Pilih jawaban benar —</option>' +
+      answerOptionsHtml(lines, Math.min(prev, Math.max(-1, lines.length - 1)));
+  });
+  var noInput = card.querySelector(".aq-no");
+  var zoneLabel = card.querySelector(".aq-zone-label");
+  noInput.addEventListener("input", function(){
+    var no = parseInt(noInput.value, 10);
+    if (!isNaN(no) && no >= 1 && no <= 40){
+      var z = Math.floor((no - 1) / 8) + 1;
+      zoneLabel.value = "Zona " + z + " — " + ZONES[z - 1].name;
+    } else {
+      zoneLabel.value = "Nomor tidak valid";
+    }
+  });
+  card.querySelector(".aq-del").addEventListener("click", function(){
+    if (document.querySelectorAll("#adminList .admin-q").length <= 1){
+      showToast("⚠️ Minimal harus ada 1 soal di dalam game.");
+      return;
+    }
+    card.remove();
+  });
+}
+function openAdminEditor(){
+  var d = fbDb();
+  document.getElementById("adminGradeSel").value = adminGrade;
+  document.getElementById("adminNote").textContent = "Memuat soal Kelas " + adminGrade + " dari server…";
+  document.getElementById("adminList").innerHTML = "";
+  document.getElementById("adminOverlay").classList.add("open");
+  d.ref("questions/" + adminGrade).once("value").then(function(snap){
+    var val = snap.val() || {};
+    var list = Object.keys(val).map(function(qid){
+      var q = val[qid];
+      return { qid: qid, no: q.no, type: q.type, zone: q.zone, points: q.points, text: q.text, options: q.options || [] };
+    });
+    list.sort(function(a, b){ return a.no - b.no; });
+    adminLoadedQids = list.map(function(q){ return q.qid; });
+    var total = list.reduce(function(a, q){ return a + (q.points || 0); }, 0);
+    document.getElementById("adminNote").textContent = "Menampilkan " + list.length + " soal Kelas " + adminGrade + " (total skor " + total + "). Jawaban benar & pembahasan TIDAK ditampilkan — server tidak mengizinkan membacanya — jadi isi ulang keduanya di setiap kartu sebelum menyimpan. Zona mengikuti nomor soal (1–8 Zona 1, 9–16 Zona 2, dst.); skor mengikuti jenis soal.";
+    var listEl = document.getElementById("adminList");
+    listEl.innerHTML = list.map(adminCardHtml).join("");
+    listEl.querySelectorAll(".admin-q").forEach(wireAdminCard);
+  }).catch(function(err){
+    document.getElementById("adminNote").textContent = "⚠️ Gagal memuat soal dari server — periksa koneksi lalu tutup dan buka lagi panel ini.";
+  });
+}
+document.getElementById("adminGradeSel").addEventListener("change", function(){
+  adminGrade = this.value;
+  openAdminEditor();
+});
+document.getElementById("btnAdminClose").addEventListener("click", function(){
+  document.getElementById("adminOverlay").classList.remove("open");
+});
+document.getElementById("btnAdminX").addEventListener("click", function(){
+  document.getElementById("adminOverlay").classList.remove("open");
+});
+document.getElementById("btnAddQuestion").addEventListener("click", function(){
+  var list = document.getElementById("adminList");
+  var used = {};
+  list.querySelectorAll(".aq-no").forEach(function(inp){ used[parseInt(inp.value, 10)] = true; });
+  var no = 1;
+  while (no <= 40 && used[no]) no++;
+  if (no > 40){ showToast("⚠️ Sudah 40 soal — hapus dulu satu soal sebelum menambah."); return; }
+  var wrap = document.createElement("div");
+  wrap.innerHTML = adminCardHtml({ qid: String(parseInt(adminGrade, 10) * 100 + no), no: no, type: "pg",
+    zone: Math.floor((no - 1) / 8) + 1, points: 1, text: "", options: ["", "", "", ""] });
+  var card = wrap.firstChild;
+  list.appendChild(card);
+  wireAdminCard(card);
+  card.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+document.getElementById("btnSaveQuestions").addEventListener("click", function(){
+  var cards = document.querySelectorAll("#adminList .admin-q");
+  var newQs = [], valid = true, seenNo = {};
+  cards.forEach(function(card){
+    var no = parseInt(card.querySelector(".aq-no").value, 10);
+    var typeVal = card.querySelector(".aq-type").value;
+    var options = card.querySelector(".aq-options").value.split("\n")
+      .map(function(x){ return x.trim(); }).filter(Boolean);
+    var text = card.querySelector(".aq-text").value.trim();
+    var answer = parseInt(card.querySelector(".aq-answer").value, 10);
+    var explain = card.querySelector(".aq-explain").value.trim();
+    if (!no || no < 1 || no > 40 || seenNo[no]) valid = false;
+    seenNo[no] = true;
+    if (!text || options.length < 2 || options.length > 4 || isNaN(answer) || answer < 0 || answer >= options.length || !explain) valid = false;
+    newQs.push({
+      qid: String(parseInt(adminGrade, 10) * 100 + no),
+      no: no, type: typeVal, zone: Math.floor((no - 1) / 8) + 1, points: pointsForType(typeVal),
+      text: text, options: options, answer: answer, explain: explain
+    });
+  });
+  if (!valid || !newQs.length){
+    showToast("⚠️ Ada kartu soal yang belum lengkap: nomor soal 1–40 tanpa duplikat, teks soal, 2–4 pilihan jawaban, kunci jawaban, dan pembahasan — semuanya wajib diisi. Belum ada yang disimpan.");
+    return;
+  }
+  var d = fbDb();
+  var btn = document.getElementById("btnSaveQuestions");
+  btn.disabled = true;
+  btn.textContent = "⏳ Menyimpan…";
+  /* Tulis soal dulu, baru kunci — satu per satu, berurutan (aturan
+     memeriksa correct terhadap jumlah opsi soal yang sudah ada). */
+  var chain = Promise.resolve();
+  var savedQids = {};
+  newQs.forEach(function(q){
+    savedQids[q.qid] = true;
+    chain = chain.then(function(){
+      return d.ref("questions/" + adminGrade + "/" + q.qid).set({
+        no: q.no, type: q.type, zone: q.zone, points: q.points, text: q.text, options: q.options
+      });
+    }).then(function(){
+      return d.ref("keys/" + adminGrade + "/" + q.qid).set({ correct: q.answer, explanation: q.explain });
+    });
+  });
+  /* Hapus soal yang dihapus dari editor (soal + kunci). */
+  adminLoadedQids.forEach(function(qid){
+    if (savedQids[qid]) return;
+    chain = chain.then(function(){ return d.ref("questions/" + adminGrade + "/" + qid).remove(); })
+      .then(function(){ return d.ref("keys/" + adminGrade + "/" + qid).remove(); });
+  });
+  chain.then(function(){
+    if (adminGrade === activeGrade){
+      /* Muat ulang set soal dari server; progres pemain tetap apa adanya. */
+      return loadQuestions(adminGrade).then(function(list){
+        QUESTIONS = list;
+        MAX_SCORE = computeMaxScore();
+        setupZonePortals();
+        rebuildPortals3D();
+        updateBannerDefault();
+      }).catch(function(){
+        showToast("⚠️ Soal tersimpan di server, tapi memuat ulang set soal gagal — muat ulang halaman untuk memakai soal baru.");
+      });
+    }
+  }).then(function(){
+    document.getElementById("adminOverlay").classList.remove("open");
+    renderHUD(); renderLeaderboard(); renderZoneMap();
+    var tot = newQs.reduce(function(a, q){ return a + q.points; }, 0);
+    showToast("💾 Soal Kelas " + adminGrade + " diperbarui di server: " + newQs.length + " soal, total skor " + tot + ". Berlaku untuk semua siswa.");
+  }).catch(function(err){
+    if (err && err.code === "PERMISSION_DENIED"){
+      adminUnlocked = false;
+      showToast("⚠️ Gagal menyimpan soal: sesi admin tidak valid — masukkan lagi kode aksesnya.");
+    } else {
+      showToast("⚠️ Gagal menyimpan soal — periksa koneksi lalu coba lagi.");
+    }
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = "💾 Simpan & Terapkan";
+  });
+});
+
+
+/* ---------------- Jalan ---------------- */
+(function initLogin(){
+  /* Isi ulang form dari sesi terakhir (nama/kelas/rombel/warna). */
+  try {
+    var saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (saved){
+      if (saved.name) document.getElementById("inpName").value = saved.name;
+      if (saved.grade) document.getElementById("selGrade").value = saved.grade;
+      if (saved.rombel) document.getElementById("selRombel").value = saved.rombel;
+      if (saved.color){
+        chosenColor = saved.color;
+        colorRow.querySelectorAll(".color-pick").forEach(function(x){
+          x.classList.toggle("sel", x.getAttribute("data-color") === saved.color);
+        });
+      }
+    }
+  } catch (e) {}
+  /* Bila Firebase belum dikonfigurasi / SDK gagal dimuat: beri tahu di
+     layar login dan jangan crash — tombol mulai dimatikan. */
+  if (!isFirebaseReady()){
+    showServerError("Game belum terhubung ke server — hubungi guru.");
+    var b = document.getElementById("btnStart");
+    if (b) b.disabled = true;
+  }
+})();
+renderHUD(); renderLeaderboard(); renderZoneMap(); updateBannerDefault();
+requestAnimationFrame(loop);
+</script>
+  </body>
+</html>

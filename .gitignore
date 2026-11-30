@@ -1,0 +1,8 @@
+# Misi ASAS multiplayer — tidak ada rahasia di repo ini (config.js hanya
+# berisi konfigurasi Firebase Web app yang memang dirancang publik),
+# jadi yang diabaikan hanya file sistem/editor.
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+.vercel
