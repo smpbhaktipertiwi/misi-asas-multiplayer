@@ -195,6 +195,13 @@
         border:2px solid var(--line); background:var(--panel); color:var(--ink); min-height:44px;
       }
       .admin-grid{ display:grid; grid-template-columns:1fr 110px; gap:9px; }
+      .game-status{
+        background:var(--panel2); border:1.5px solid var(--line); border-radius:14px;
+        padding:12px 13px; margin-bottom:12px; display:flex; align-items:center; gap:10px;
+        flex-wrap:wrap; justify-content:space-between;
+      }
+      .game-status .gs-text{ font-weight:800; font-size:.92rem; }
+      .game-status .btn{ white-space:nowrap; }
       .select-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
       .admin-link{
         display:block; width:100%; margin-top:12px; text-align:center;
@@ -563,6 +570,10 @@
         <span class="q-tag">Panel Admin / Guru</span>
         <h2 id="adminTitle">✏️ Ganti Soal Game</h2>
         <p class="sub">Pilih dulu set soal kelas yang mau diganti. Satu kartu = satu soal = satu kristal portal di peta. Ubah nomor soal, jenis soal, teks, dan pilihan jawaban (satu pilihan per baris), lalu tekan <b>Simpan &amp; Terapkan</b> — perubahan tersimpan di server dan berlaku untuk semua siswa. <b>Penting:</b> jawaban benar &amp; pembahasan <b>tidak bisa dibaca</b> dari server (demi keamanan), jadi <b>isi ulang kunci jawaban dan pembahasan di setiap kartu sebelum menyimpan</b>, atau penyimpanan dibatalkan.</p>
+        <div class="game-status" id="gameStatusBox">
+          <span class="gs-text" id="gameStatusText">Status Game: …</span>
+          <button class="btn" type="button" id="btnToggleGame">⏳ Memuat status…</button>
+        </div>
         <div class="field">
           <label for="adminGradeSel">Set soal kelas</label>
           <select id="adminGradeSel">
@@ -617,6 +628,18 @@
         <p class="sub">Kamu sudah 3 kali salah menjawab, jadi nyawamu habis. Semua misi yang sudah dikerjakan dibersihkan — skor kembali 0, semua portal belum selesai lagi, dan permainan dimulai dari Zona 1 dengan nyawa penuh.</p>
         <div class="sheet-actions">
           <button class="btn amber" id="btnRespawn" type="button">↺ Mulai Ulang dari Awal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME DIJEDA / DITUTUP OLEH ADMIN -->
+    <div class="overlay" id="closedOverlay" role="dialog" aria-modal="true" aria-labelledby="closedTitle">
+      <div class="sheet" style="text-align:center;">
+        <span class="q-tag">Game Dijeda ⏸️</span>
+        <h2 id="closedTitle">Game Sedang Ditutup</h2>
+        <p class="sub">Guru menutup game untuk sementara. Progresmu tersimpan — kamu bisa lanjut lagi setelah game dibuka.</p>
+        <div class="sheet-actions">
+          <button class="btn primary" id="btnClosedToLogin" type="button">🚪 Kembali ke Login</button>
         </div>
       </div>
     </div>
@@ -1150,8 +1173,13 @@ function startGameSession(name, grade, rombel, color){
     FB.uid = user.uid;
     FB.grade = grade; FB.rombel = rombel; FB.roomId = roomId;
     activeGrade = grade;
-    /* 1) soal kelas ini — sekali baca, tanpa kunci */
-    return loadQuestions(grade).then(function(list){
+    /* 0) game BUKA atau TUTUP? (config/gameOpen; belum pernah diset = buka) */
+    return d.ref("config/gameOpen").once("value").then(function(snap){
+      var open = snap.val();
+      if (open === false) throw userError("⏸️ Game sedang ditutup oleh guru — coba lagi nanti.");
+      /* 1) soal kelas ini — sekali baca, tanpa kunci */
+      return loadQuestions(grade);
+    }).then(function(list){
       QUESTIONS = list;
       MAX_SCORE = computeMaxScore();
       /* 2) presence + onDisconnect */
@@ -1188,6 +1216,21 @@ function startGameSession(name, grade, rombel, color){
       FB.progressRef.on("value", FB.progressListener);
       attachPlayersListener();
       startPresence();
+      /* Pantau status game live: bila guru menutup saat sedang main,
+         tampilkan layar dijeda dan tutup lembar soal yang sedang terbuka. */
+      if (FB.gameOpenListener) d.ref("config/gameOpen").off("value", FB.gameOpenListener);
+      FB.gameOpenListener = function(snap){
+        var open = snap.val();
+        /* Admin yang menutup game tidak ikut terkunci layarnya — dia yang
+           memegang tombol buka/tutup di panel Admin. */
+        if (open === false && !adminUnlocked){
+          document.getElementById("qOverlay").classList.remove("open");
+          document.getElementById("closedOverlay").classList.add("open");
+        } else {
+          document.getElementById("closedOverlay").classList.remove("open");
+        }
+      };
+      d.ref("config/gameOpen").on("value", FB.gameOpenListener);
       setupZonePortals();
       rebuildPortals3D();
       document.getElementById("startOverlay").classList.remove("open");
@@ -2252,7 +2295,7 @@ AVATAR_COLORS.forEach(function(c, i){
 });
 
   /* Di layar kecil, petunjuk cara bermain di layar login mulai tertutup
-     supaya tombol Mulai Petualangan langsung terlihat tanpa scroll jauh. */
+     supaya tombol ▶ Mulai langsung terlihat tanpa scroll jauh. */
   try {
     if (window.matchMedia("(max-width: 700px)").matches) {
       var hd = document.getElementById("howtoDetails");
@@ -2277,7 +2320,7 @@ document.getElementById("startForm").addEventListener("submit", function(e){
      Nama/kelas berbeda = progres berbeda (ruang kelas berbeda). */
   startGameSession(name, grade, rombel, chosenColor).then(function(){
     btn.disabled = false;
-    btn.textContent = "▶ Mulai Petualangan";
+    btn.textContent = "▶ Mulai";
   }, function(err){
     var msg = "Gagal terhubung ke server — periksa koneksi lalu coba lagi.";
     if (err && err.userMessage) msg = err.userMessage;
@@ -2285,7 +2328,7 @@ document.getElementById("startForm").addEventListener("submit", function(e){
     else if (err && err.code && String(err.code).indexOf("auth/") === 0) msg = "Login ke server gagal — hubungi guru.";
     showServerError(msg);
     btn.disabled = false;
-    btn.textContent = "▶ Mulai Petualangan";
+    btn.textContent = "▶ Mulai";
   });
 });
 
@@ -2410,6 +2453,7 @@ document.getElementById("btnLogout").addEventListener("click", function(){
      kelas & rombel yang sama = melanjutkan. */
   stopPresence();
   if (FB.progressRef && FB.progressListener){ FB.progressRef.off("value", FB.progressListener); FB.progressListener = null; }
+  if (FB.gameOpenListener){ fbDb().ref("config/gameOpen").off("value", FB.gameOpenListener); FB.gameOpenListener = null; }
   if (FB.playersListenerRef){ FB.playersListenerRef.off("value", onPlayersSnapshot); FB.playersListenerRef = null; }
   clearOtherAvatars();
   state.started = false;
@@ -2422,6 +2466,11 @@ document.getElementById("btnLogout").addEventListener("click", function(){
   });
   document.getElementById("startOverlay").classList.add("open");
   showToast("🚪 Kamu keluar. Masuk lagi dengan nama & kelas yang sama untuk melanjutkan progresmu.");
+});
+/* Dari layar "Game Dijeda": kembali ke login (logout biasa, progres tetap). */
+document.getElementById("btnClosedToLogin").addEventListener("click", function(){
+  document.getElementById("closedOverlay").classList.remove("open");
+  document.getElementById("btnLogout").click();
 });
 
 /* ---------------- Admin / Guru: ganti soal (via Firebase) ----------------
@@ -2576,6 +2625,7 @@ function openAdminEditor(){
   document.getElementById("adminNote").textContent = "Memuat soal Kelas " + adminGrade + " dari server…";
   document.getElementById("adminList").innerHTML = "";
   document.getElementById("adminOverlay").classList.add("open");
+  refreshGameStatus();
   d.ref("questions/" + adminGrade).once("value").then(function(snap){
     var val = snap.val() || {};
     var list = Object.keys(val).map(function(qid){
@@ -2593,6 +2643,49 @@ function openAdminEditor(){
     document.getElementById("adminNote").textContent = "⚠️ Gagal memuat soal dari server — periksa koneksi lalu tutup dan buka lagi panel ini.";
   });
 }
+/* ---------------- Status game BUKA/TUTUP (config/gameOpen) ----------------
+   Admin bisa menutup game dari panel ini: siswa baru tidak bisa masuk,
+   siswa yang sedang main melihat layar "Game Dijeda". Flag dibaca semua
+   pemain yang login; hanya sesi admin yang boleh menulisnya (aturan). */
+var gameOpenKnown = null; /* null = status belum berhasil dibaca */
+function renderGameStatus(open){
+  var txt = document.getElementById("gameStatusText");
+  var btn = document.getElementById("btnToggleGame");
+  if (!txt || !btn) return;
+  gameOpenKnown = open;
+  txt.textContent = open ? "Status Game: 🟢 BUKA — siswa bisa bermain" : "Status Game: 🔴 TUTUP — siswa tidak bisa masuk";
+  btn.textContent = open ? "🔒 Tutup Game" : "🔓 Buka Game";
+  btn.disabled = false;
+}
+function refreshGameStatus(){
+  var btn = document.getElementById("btnToggleGame");
+  if (btn){ btn.disabled = true; btn.textContent = "⏳ Memuat status…"; }
+  fbDb().ref("config/gameOpen").once("value").then(function(snap){
+    var open = snap.val();
+    if (open === null || open === undefined) open = true; /* belum pernah diset = buka */
+    renderGameStatus(open);
+  }).catch(function(){
+    gameOpenKnown = null;
+    var txt = document.getElementById("gameStatusText");
+    if (txt) txt.textContent = "Status Game: ⚠️ tidak bisa dibaca — periksa koneksi.";
+    if (btn){ btn.disabled = false; btn.textContent = "🔄 Coba Lagi"; }
+  });
+}
+document.getElementById("btnToggleGame").addEventListener("click", function(){
+  var btn = this;
+  if (gameOpenKnown === null){ refreshGameStatus(); return; } /* status belum jelas = muat ulang saja, jangan ubah */
+  btn.disabled = true;
+  btn.textContent = "⏳ Menyimpan…";
+  fbDb().ref("config/gameOpen").set(!gameOpenKnown).then(function(){
+    showToast(gameOpenKnown ? "🔒 Game ditutup — siswa tidak bisa masuk." : "🔓 Game dibuka — siswa bisa bermain lagi.");
+    refreshGameStatus();
+  }).catch(function(err){
+    var msg = "⚠️ Gagal mengubah status game — periksa koneksi lalu coba lagi.";
+    if (err && err.code === "PERMISSION_DENIED") msg = "⚠️ Sesi admin habis — tutup panel ini lalu buka lagi dengan kode akses.";
+    showToast(msg);
+    refreshGameStatus();
+  });
+});
 document.getElementById("adminGradeSel").addEventListener("change", function(){
   adminGrade = this.value;
   openAdminEditor();
